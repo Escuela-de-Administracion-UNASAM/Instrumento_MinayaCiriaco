@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Cuestionario</title>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script>
+  // Configuracion de Tailwind CSS con soporte para modo oscuro por clase y paleta dorada
+  if (window.tailwind) {
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              50: '#fbf8f1',
+              100: '#f5eedc',
+              200: '#ead9b0',
+              300: '#dcc184',
+              400: '#c9a45c',
+              500: '#b8893b',
+              600: '#9a6f2c',
+              700: '#7a5724',
+              800: '#5c4120'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  }
+</script>
+<style>
+  body { font-family: Inter, system-ui, sans-serif; }
+  .font-display { font-family: "Plus Jakarta Sans", Inter, sans-serif; }
+  .font-serif-t { font-family: "Playfair Display", Georgia, serif; }
+  .field {
+    width: 100%;
+    border-radius: .6rem;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    padding: .5rem .7rem;
+    font-size: .875rem;
+    color: #0f172a;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field:focus {
+    border-color: #b8893b;
+    box-shadow: 0 0 0 3px rgba(184, 137, 59, .18);
+  }
+  .dark .field {
+    background: #18181b;
+    border-color: #3f3f46;
+    color: #f4f4f5;
+  }
+  .field.invalid {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, .18) !important;
+  }
+  .lbl {
+    display: block;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: .35rem;
+  }
+  .dark .lbl { color: #a1a1aa; }
+  .card {
+    background: #fff;
+    border: 1px solid #e9e4d8;
+    border-radius: 1rem;
+    padding: 1.25rem;
+  }
+  .dark .card {
+    background: #141416;
+    border-color: #2c2a26;
+  }
+  .seg {
+    display: inline-flex;
+    background: #f1ede3;
+    border-radius: .7rem;
+    padding: .2rem;
+    gap: .2rem;
+    flex-wrap: wrap;
+  }
+  .dark .seg { background: #232120; }
+  .seg button {
+    padding: .42rem .8rem;
+    border-radius: .55rem;
+    font-size: .82rem;
+    font-weight: 600;
+    color: #6b6152;
+  }
+  .dark .seg button { color: #c9bfae; }
+  .seg button[aria-pressed="true"] {
+    background: #fff;
+    color: #7a5724;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+  }
+  .dark .seg button[aria-pressed="true"] {
+    background: #3a3226;
+    color: #ead9b0;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    border-radius: .65rem;
+    padding: .55rem 1rem;
+    font-size: .85rem;
+    font-weight: 600;
+    transition: all .15s;
+  }
+  .btn-gold { background: #b8893b; color: #fff; }
+  .btn-gold:hover { background: #9a6f2c; }
+  .btn-ghost {
+    border: 1px solid #e2d8c3;
+    color: #7a5724;
+    background: transparent;
+  }
+  .btn-ghost:hover { background: #fbf8f1; }
+  .dark .btn-ghost {
+    border-color: #4a4032;
+    color: #ead9b0;
+  }
+  .dark .btn-ghost:hover { background: #232120; }
+  .author {
+    border: 1.5px solid #e9e4d8;
+    border-radius: .8rem;
+    padding: .75rem .85rem;
+    text-align: left;
+    transition: all .15s;
+    background: #fff;
+  }
+  .dark .author {
+    background: #18181b;
+    border-color: #2c2a26;
+  }
+  .author:hover { border-color: #c9a45c; }
+  .author[aria-pressed="true"] {
+    border-color: #b8893b;
+    background: #fbf8f1;
+  }
+  .dark .author[aria-pressed="true"] {
+    background: #2a241b;
+    border-color: #b8893b;
+  }
+  .out {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12pt;
+    line-height: 1.5;
+  }
+  .out h4 {
+    font-weight: 700;
+    margin: 14px 0 4px;
+    font-size: 12pt;
+  }
+  .out p, .out li { text-align: justify; }
+  .out ol {
+    padding-left: 1.4rem;
+    list-style: decimal;
+  }
+  .out li { margin-bottom: 4px; }
+  .ph { color: #b45309; font-weight: 700; }
+  .hidden { display: none; }
+  .tabs-bar {
+    display: flex;
+    gap: .35rem;
+    padding: .35rem;
+    background: #f1ede3;
+    border: 1px solid #e9e4d8;
+    border-radius: .9rem;
+    overflow-x: auto;
+  }
+  .dark .tabs-bar { background: #1c1a17; border-color: #2c2a26; }
+  .tab-btn {
+    flex: 1 1 0;
+    min-width: max-content;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    padding: .55rem 1rem;
+    border-radius: .65rem;
+    border: 1.5px solid transparent;
+    font-size: .88rem;
+    font-weight: 600;
+    color: #57534e;
+    transition: all .15s;
+  }
+  .tab-btn:hover { background: #fbf8f1; color: #7a5724; }
+  .dark .tab-btn { color: #c9bfae; }
+  .dark .tab-btn:hover { background: #232120; color: #ead9b0; }
+  .tab-btn[aria-pressed="true"] {
+    background: #c9a45c;
+    color: #fff;
+    border-color: #7a5724;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+  }
+  .dark .tab-btn[aria-pressed="true"] { background: #9a6f2c; color: #fff; border-color: #c9a45c; }
+  .met-edit {
+    border-bottom: 1px dashed #b8893b;
+    padding: 0 2px;
+    border-radius: 3px;
+    outline: none;
+    cursor: text;
+  }
+  .met-edit:hover, .met-edit:focus { background: rgba(201, 164, 92, .18); }
+  .fade { animation: fade .25s ease; }
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+  }
+
+  
+  /* ===== CUESTIONARIO LIKERT (ANEXO) ===== */
+  .cq-sheet {
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #cbd5e1;
+    border-radius: .5rem;
+    padding: 16mm;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12pt;
+    line-height: 1.4;
+    box-shadow: 0 10px 28px -10px rgba(0, 0, 0, .14);
+    overflow-x: auto;
+  }
+  .cq-sheet .ph { color: #b45309; font-weight: 700; }
+  .cq-item[contenteditable] { cursor: text; border-radius: 2px; outline: none; }
+  .cq-item[contenteditable]:hover, .cq-item[contenteditable]:focus { background: rgba(201, 164, 92, .22); }
+  .cq-esc {
+    width: 100%;
+    border: 1.5px solid #e9e4d8;
+    border-radius: .8rem;
+    padding: .6rem .7rem;
+    text-align: left;
+    background: #fff;
+    transition: all .15s;
+  }
+  .dark .cq-esc { background: #18181b; border-color: #2c2a26; }
+  .cq-esc:hover { border-color: #c9a45c; }
+  .cq-esc[aria-pressed="true"] {
+    border-color: #b8893b;
+    background: #fbf8f1;
+    box-shadow: 0 0 0 2px rgba(184, 137, 59, .25);
+  }
+  .dark .cq-esc[aria-pressed="true"] { background: #2a241b; }
+  .cq-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: #ececec;
+    border: 1px solid #d9d9d9;
+    font-size: .72rem;
+    font-weight: 700;
+    color: #334155;
+  }
+  .dark .cq-dot { background: #2c2a26; border-color: #3f3f46; color: #e7e5e4; }
+  
+  #printArea { display: none; }
+  @page { size: A4; margin: 16mm; }
+  @media print {
+    body.printing > *:not(#printArea) { display: none !important; }
+    body.printing #printArea {
+      display: block !important;
+      border: none !important; box-shadow: none !important; padding: 0 !important;
+      max-width: 100% !important; border-radius: 0 !important; overflow: visible !important;
+    }
+    body.printing #printArea tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen">
+
+<!-- Modal de mensajes y confirmaciones -->
+<div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4 no-print">
+  <div class="card w-full max-w-md shadow-2xl fade">
+    <div class="flex items-start gap-3">
+      <div id="modalIcon" class="mt-0.5 h-9 w-9 shrink-0 rounded-full bg-gold-100 text-gold-700 flex items-center justify-center"><i data-lucide="info" class="h-5 w-5"></i></div>
+      <div class="flex-1">
+        <h3 id="modalTitle" class="font-display font-bold text-base"></h3>
+        <div id="modalBody" class="mt-1 text-sm text-slate-600 dark:text-zinc-300"></div>
+      </div>
+    </div>
+    <div id="modalActions" class="mt-5 flex flex-wrap justify-end gap-2"></div>
+  </div>
+</div>
+
+<div class="min-h-screen flex flex-col">
+
+  <!-- Barra superior -->
+  <nav class="sticky top-0 z-30 border-b border-[#e9e4d8] dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur px-4 sm:px-6 py-2.5 no-print">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="h-9 w-9 shrink-0 rounded-xl bg-gold-500 text-white flex items-center justify-center"><i data-lucide="clipboard-list" class="h-5 w-5"></i></div>
+        <span class="font-display font-extrabold text-sm sm:text-base truncate">Generador de Cuestionario</span>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <span id="saveInfo" class="hidden md:inline text-[11px] text-slate-400 dark:text-zinc-500"></span>
+        <button id="guardarHistBtn" type="button" class="btn btn-gold !py-1.5 !px-3 !text-xs" title="Guardar una versión en el historial"><i data-lucide="save" class="h-3.5 w-3.5"></i><span class="hidden sm:inline">Guardar en historial</span></button>
+        <button id="histBtn" type="button" class="h-9 px-2 sm:px-2.5 inline-flex items-center gap-1.5 rounded-lg text-slate-600 dark:text-zinc-300 hover:bg-gold-50 dark:hover:bg-zinc-800" title="Historial de versiones" aria-label="Historial de versiones"><i data-lucide="history" class="h-4 w-4"></i><span class="hidden sm:inline text-xs font-semibold">Historial</span></button>
+        <button id="themeBtn" type="button" class="h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-zinc-300 hover:bg-gold-50 dark:hover:bg-zinc-800" title="Modo oscuro" aria-label="Modo oscuro"><i data-lucide="moon" class="h-4 w-4"></i></button>
+        <button id="nuevoBtn" type="button" class="btn btn-ghost !py-1.5 !px-3 !text-xs"><i data-lucide="file-plus-2" class="h-3.5 w-3.5"></i><span class="hidden sm:inline">Nuevo registro</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <header class="no-print">
+      <h1 class="font-display font-extrabold text-xl sm:text-2xl">Generador de instrumento: cuestionario tipo Likert</h1>
+      <p class="text-sm text-slate-500 dark:text-zinc-400">Carga tu cuadro de operacionalización y obtén el anexo en Word, el texto para Google Forms y el código de Apps Script.</p>
+    </header>
+
+    <div id="histCard" class="card space-y-3 no-print hidden">
+      <div class="flex items-center gap-2"><span class="text-[11px] font-bold text-gold-600 tracking-widest">VERSIONES</span><h2 class="font-display font-bold">Historial de versiones</h2></div>
+      <p class="text-xs text-slate-500 dark:text-zinc-400">Tu trabajo se guarda solo en este navegador. Además puedes guardar versiones con nombre y llevarlas en un archivo JSON.</p>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="histName" class="field" maxlength="60" placeholder="Nombre de la versión (opcional)" aria-label="Nombre de la versión">
+        <button type="button" class="btn btn-gold shrink-0" data-act="hist-save"><i data-lucide="save" class="h-4 w-4"></i>Guardar versión</button>
+      </div>
+      <ul id="histList" class="space-y-2 max-h-64 overflow-y-auto"></ul>
+      <div class="flex flex-wrap gap-2 pt-2 border-t border-[#e9e4d8] dark:border-zinc-800">
+        <button type="button" class="btn btn-ghost !text-xs" data-act="json-dl"><i data-lucide="file-json" class="h-4 w-4"></i>Descargar trabajo (JSON)</button>
+        <button type="button" class="btn btn-ghost !text-xs" data-act="json-hist"><i data-lucide="archive" class="h-4 w-4"></i>Descargar historial (JSON)</button>
+        <label class="btn btn-ghost !text-xs cursor-pointer"><i data-lucide="upload" class="h-4 w-4"></i>Cargar JSON<input id="archivoJson" type="file" accept=".json,application/json" class="hidden"></label>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 no-print" role="tablist" aria-label="Secciones">
+      <button type="button" class="tab-btn" data-tab="carga" aria-pressed="true"><i data-lucide="upload" class="h-4 w-4"></i>1. Configuración y carga</button>
+      <button type="button" class="tab-btn" data-tab="items" aria-pressed="false"><i data-lucide="list-checks" class="h-4 w-4"></i>2. Variables, dimensiones e ítems</button>
+      <button type="button" class="tab-btn" data-tab="legal" aria-pressed="false"><i data-lucide="scale" class="h-4 w-4"></i>3. Cláusula legal</button>
+      <button type="button" class="tab-btn" data-tab="socio" aria-pressed="false"><i data-lucide="users" class="h-4 w-4"></i>4. Datos sociodemográficos</button>
+      <button type="button" class="tab-btn" data-tab="preview" aria-pressed="false"><i data-lucide="file-text" class="h-4 w-4"></i>5. Vista previa y exportación</button>
+      <button type="button" class="tab-btn" data-tab="export" aria-pressed="false"><i data-lucide="send" class="h-4 w-4"></i>6. Google Forms y compartir</button>
+    </div>
+
+    <!-- ============ PESTAÑA 1 ============ -->
+    <section id="tab-carga" class="space-y-5">
+      <div class="card space-y-3 no-print">
+        <div class="flex items-center gap-2"><span class="text-[11px] font-bold text-gold-600 tracking-widest">PASO 1</span><h2 class="font-display font-bold">Título del cuestionario</h2></div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <textarea id="titulo1" class="field" rows="2" data-f="titulo" placeholder="Pega o escribe aquí el título de tu estudio (el mismo que generaste en la tituladora)" aria-label="Título del cuestionario"></textarea>
+          <button type="button" class="btn btn-ghost self-start" data-act="copy-titulo"><i data-lucide="copy" class="h-4 w-4"></i>Copiar</button>
+        </div>
+      </div>
+
+      <div class="card space-y-3 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2"><span class="text-[11px] font-bold text-gold-600 tracking-widest">PASO 2</span><h2 class="font-display font-bold">Carga tu cuadro de operacionalización (opcional)</h2></div>
+            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Es opcional: puedes continuar sin subir ningún archivo. Sube el <b>Word (.docx)</b> con tu tabla (Variables | Definición | Dimensiones | Ítems), un <b>.csv, .tsv, .txt o .xlsx</b>, o pega la tabla. Columnas: <b>Variable, Dimensión, Indicador, Ítem</b>. Si falta el ítem, se redacta a partir del indicador.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn btn-ghost !py-1.5 !text-xs" data-act="ejemplo"><i data-lucide="sparkles" class="h-3.5 w-3.5"></i>Cargar ejemplo</button>
+          </div>
+        </div>
+        <textarea id="entrada" class="field !text-xs" style="font-family:ui-monospace,Menlo,Consolas,monospace" rows="6" placeholder="Variable&#9;Dimensión&#9;Indicador&#9;Ítem&#10;Liderazgo&#9;Influencia idealizada&#9;Ejemplo de conducta&#9;Mi jefe predica con el ejemplo.&#10;&#10;También puedes escribir en líneas:&#10;Variable: Liderazgo&#10;Dimensión: Influencia idealizada&#10;Indicador: Confianza generada&#10;Ítem: Mi jefe genera confianza en el equipo." aria-label="Cuadro de operacionalización"></textarea>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="btn btn-ghost cursor-pointer"><i data-lucide="upload" class="h-4 w-4"></i>Subir archivo<input id="archivoOp" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.docx" class="hidden"></label>
+          <button type="button" class="btn btn-ghost" data-act="limpiar-entrada"><i data-lucide="eraser" class="h-4 w-4"></i>Borrar texto</button>
+        </div>
+      </div>
+
+      <div class="flex justify-end no-print"><button type="button" class="btn btn-gold" data-act="goto" data-t="items">Siguiente: variables e ítems <i data-lucide="arrow-right" class="h-4 w-4"></i></button></div>
+    </section>
+
+    <!-- ============ PESTAÑA 2 ============ -->
+    <section id="tab-items" class="space-y-5 hidden">
+      <div class="card space-y-3 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2"><span class="text-[11px] font-bold text-gold-600 tracking-widest">PASO 3</span><h2 class="font-display font-bold">Variables, dimensiones e ítems</h2></div>
+            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Revisa y edita lo interpretado. <span id="resumen" class="font-semibold text-gold-700 dark:text-gold-300"></span></p>
+          </div>
+          <button type="button" class="btn btn-gold !py-1.5 !px-3 !text-xs" data-act="add-var"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Agregar variable</button>
+        </div>
+        <div id="arbol" class="space-y-3"></div>
+      </div>
+
+      <div class="card space-y-4 no-print">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2"><span class="text-[11px] font-bold text-gold-600 tracking-widest">PASO 4</span><h2 class="font-display font-bold">Escala Likert</h2></div>
+            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">El <b>5</b> va siempre primero (a la izquierda) y el <b>1</b> al final, para reducir el sesgo de responder siempre «siempre». Los ítems son afirmaciones: funcionan mejor con Acuerdo, Frecuencia y Veracidad.</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-sm font-semibold cursor-pointer">
+            <input type="checkbox" data-f="caritas" class="accent-[#b8893b] h-4 w-4"><span>Mostrar caritas 😄 → 😞</span>
+          </label>
+        </div>
+        <div id="escalas" class="grid gap-2.5 sm:grid-cols-2"></div>
+        <div id="customBox" class="hidden grid gap-2 sm:grid-cols-5"></div>
+        <div id="carasBox" class="pt-3 border-t border-[#e9e4d8] dark:border-zinc-800"></div>
+      </div>
+
+      <div class="flex justify-between no-print">
+        <button type="button" class="btn btn-ghost" data-act="goto" data-t="carga"><i data-lucide="arrow-left" class="h-4 w-4"></i>Anterior</button>
+        <button type="button" class="btn btn-gold" data-act="goto" data-t="legal">Siguiente: cláusula legal <i data-lucide="arrow-right" class="h-4 w-4"></i></button>
+      </div>
+    </section>
+
+    <!-- ============ PESTAÑA 3 ============ -->
+    <section id="tab-legal" class="space-y-5 hidden">
+      <div class="card space-y-4 no-print">
+        <div>
+          <div class="flex items-center gap-2"><span class="text-[11px] font-bold text-gold-600 tracking-widest">MARCO NORMATIVO</span><h2 class="font-display font-bold">Confidencialidad y uso de la información</h2></div>
+          <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Marca las normas que correspondan a tu estudio. La cláusula se redacta sola y puedes editarla.</p>
+        </div>
+        <div id="normasBox" class="grid gap-2.5 md:grid-cols-3"></div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="lbl" for="entidad">Entidad o universidad</label>
+            <input id="entidad" class="field" data-f="entidad" placeholder="Universidad Nacional Santiago Antúnez de Mayolo (se usa si lo dejas vacío)">
+          </div>
+          <div>
+            <label class="lbl" for="uso">Uso de la información</label>
+            <input id="uso" class="field" data-f="uso" list="usos" placeholder="Ej. académicos y estadísticos">
+            <datalist id="usos"><option value="académicos y estadísticos"></option><option value="académicos y de investigación"></option><option value="estadísticos"></option></datalist>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="lbl !mb-0" for="legalTxt">Cláusula de confidencialidad (editable)</label>
+            <button type="button" data-act="reset" data-k="legalEd" class="text-[11px] font-semibold text-gold-700 dark:text-gold-300 hover:underline">Restaurar</button>
+          </div>
+          <textarea id="legalTxt" class="field !text-xs" rows="6" data-f="legalEd"></textarea>
+          <p class="mt-1 text-[11px] text-slate-500 dark:text-zinc-400">Verifica con tu asesor o con el reglamento de investigación de tu universidad qué normas debes citar. Esta cláusula es una redacción de apoyo, no asesoría legal.</p>
+        </div>
+      </div>
+      <div class="flex justify-between no-print">
+        <button type="button" class="btn btn-ghost" data-act="goto" data-t="items"><i data-lucide="arrow-left" class="h-4 w-4"></i>Anterior</button>
+        <button type="button" class="btn btn-gold" data-act="goto" data-t="socio">Siguiente: sociodemográficos <i data-lucide="arrow-right" class="h-4 w-4"></i></button>
+      </div>
+    </section>
+
+
+    <!-- ============ PESTAÑA 4 ============ -->
+    <section id="tab-socio" class="space-y-5 hidden">
+      <div class="card space-y-3 no-print">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2"><span class="text-[11px] font-bold text-gold-600 tracking-widest">DATOS</span><h2 class="font-display font-bold">Datos sociodemográficos</h2></div>
+            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Por defecto: Género (Femenino / Masculino), Edad y Ocupación. Para sumar otro campo (por ejemplo, Estado civil) pulsa «Agregar campo» y elige una sugerencia al escribir. Perfil detectado: <b id="perfilNombre">Población general</b>.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn btn-ghost !py-1.5 !px-3 !text-xs" data-act="soc-auto"><i data-lucide="wand-2" class="h-3.5 w-3.5"></i>Adaptar a mi población</button>
+            <button type="button" class="btn btn-gold !py-1.5 !px-3 !text-xs" data-act="soc-add"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Agregar campo</button>
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="poblacion">Población de estudio (para sugerir campos)</label>
+          <input id="poblacion" class="field" data-f="poblacion" placeholder="Ej. trabajadores, estudiantes, docentes, clientes, productores…">
+        </div>
+        <div id="socioList" class="grid gap-3 md:grid-cols-2"></div>
+      </div>
+      <datalist id="sugSocio"><option value="Estado civil"></option><option value="Grado de instrucción"></option><option value="Condición laboral"></option><option value="Tiempo de servicio"></option></datalist>
+      <div class="flex justify-between no-print">
+        <button type="button" class="btn btn-ghost" data-act="goto" data-t="legal"><i data-lucide="arrow-left" class="h-4 w-4"></i>Anterior</button>
+        <button type="button" class="btn btn-gold" data-act="goto" data-t="preview">Siguiente: vista previa <i data-lucide="arrow-right" class="h-4 w-4"></i></button>
+      </div>
+    </section>
+
+    <!-- ============ PESTAÑA 5 ============ -->
+    <section id="tab-preview" class="space-y-5 hidden">
+      <div class="card space-y-4 no-print">
+        <div class="flex items-center gap-2"><span class="text-[11px] font-bold text-gold-600 tracking-widest">ENCABEZADO</span><h2 class="font-display font-bold">Datos del anexo</h2></div>
+        <div class="grid gap-4 sm:grid-cols-4">
+          <div><label class="lbl" for="anexo">Anexo N.°</label><input id="anexo" class="field" data-f="anexo" maxlength="4" placeholder="Ej. 2"></div>
+          <div class="sm:col-span-3"><label class="lbl" for="universidad">Universidad</label><input id="universidad" class="field" data-f="universidad"></div>
+        </div>
+        <div><label class="lbl" for="escuela">Facultad / Escuela profesional</label><input id="escuela" class="field" data-f="escuela" placeholder="Ej. Escuela Profesional de Administración"></div>
+        <div>
+          <div class="flex items-center justify-between mb-1"><label class="lbl !mb-0" for="titulo4">Título sincronizado con la pestaña 1</label>
+            <button type="button" class="text-[11px] font-semibold text-gold-700 dark:text-gold-300 hover:underline inline-flex items-center gap-1" data-act="copy-titulo"><i data-lucide="copy" class="h-3 w-3"></i>Copiar título</button></div>
+          <textarea id="titulo4" class="field" rows="2" data-f="titulo"></textarea>
+        </div>
+        <div class="grid gap-4 lg:grid-cols-2">
+          <div>
+            <div class="flex items-center justify-between mb-1"><label class="lbl !mb-0" for="pres">Presentación</label><button type="button" data-act="reset" data-k="presEd" class="text-[11px] font-semibold text-gold-700 dark:text-gold-300 hover:underline">Restaurar</button></div>
+            <textarea id="pres" class="field !text-xs" rows="4" data-f="presEd"></textarea>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1"><label class="lbl !mb-0" for="instr">Instrucciones</label><button type="button" data-act="reset" data-k="instrEd" class="text-[11px] font-semibold text-gold-700 dark:text-gold-300 hover:underline">Restaurar</button></div>
+            <textarea id="instr" class="field !text-xs" rows="4" data-f="instrEd"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="card no-print">
+        <span class="lbl">Exportar el anexo (formato APA: Times New Roman 12, interlineado doble)</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn btn-gold" data-act="docx"><i data-lucide="file-down" class="h-4 w-4"></i>Descargar en Word (.docx) APA</button>
+          <button type="button" class="btn btn-ghost" data-act="copy-apa"><i data-lucide="clipboard-copy" class="h-4 w-4"></i>Copiar todo en formato APA</button>
+          <button type="button" class="btn btn-ghost" data-act="print"><i data-lucide="printer" class="h-4 w-4"></i>Imprimir</button>
+        </div>
+      </div>
+      <div id="sheetWrap"><div id="sheet" class="cq-sheet"></div></div>
+      <div class="flex justify-between no-print">
+        <button type="button" class="btn btn-ghost" data-act="goto" data-t="socio"><i data-lucide="arrow-left" class="h-4 w-4"></i>Anterior</button>
+        <button type="button" class="btn btn-gold" data-act="goto" data-t="export">Siguiente: exportar <i data-lucide="arrow-right" class="h-4 w-4"></i></button>
+      </div>
+    </section>
+
+    <!-- ============ PESTAÑA 6 ============ -->
+    <section id="tab-export" class="space-y-5 hidden">
+
+      <div class="card space-y-3 no-print">
+        <div class="flex items-center gap-2"><span class="text-[11px] font-bold text-gold-600 tracking-widest">GOOGLE FORMS</span><h2 class="font-display font-bold">Formulario en línea</h2></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn bg-purple-700 hover:bg-purple-800 text-white" data-act="forms-code"><i data-lucide="code" class="h-4 w-4"></i>Copiar código Apps Script</button>
+          <button type="button" class="btn btn-ghost" data-act="forms-open"><i data-lucide="external-link" class="h-4 w-4"></i>Abrir script.google.com</button>
+          <a href="https://docs.google.com/forms/create" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i data-lucide="file-plus" class="h-4 w-4"></i>Formulario en blanco</a>
+        </div>
+        <ol class="list-decimal pl-5 text-xs text-slate-600 dark:text-zinc-300 space-y-0.5">
+          <li>Copia el código y ábrelo en <b>script.google.com</b> (Nuevo proyecto): borra lo que haya y pégalo.</li>
+          <li>Pulsa <b>Ejecutar</b> y acepta los permisos de tu cuenta de Google.</li>
+          <li>En el <b>Registro de ejecución</b> aparecen los enlaces del formulario. Pega abajo el de responder.</li>
+        </ol>
+        <label class="lbl" for="scriptBox">Código de Google Apps Script (se actualiza solo)</label>
+        <textarea id="scriptBox" class="field !text-[11px] leading-snug" style="font-family:ui-monospace,Menlo,Consolas,monospace" rows="8" readonly></textarea>
+
+        <div class="pt-3 border-t border-[#e9e4d8] dark:border-zinc-800 space-y-3">
+          <div>
+            <label class="lbl" for="formsUrl">Enlace del cuestionario (Google Forms)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="formsUrl" class="field" data-f="formsUrl" inputmode="url" placeholder="https://docs.google.com/forms/d/e/…/viewform">
+              <button type="button" class="btn btn-ghost !py-1.5 !px-3 !text-xs shrink-0" data-act="link-copy"><i data-lucide="link" class="h-3.5 w-3.5"></i>Copiar enlace</button>
+              <button type="button" class="btn btn-ghost !py-1.5 !px-3 !text-xs shrink-0" data-act="link-open"><i data-lucide="external-link" class="h-3.5 w-3.5"></i>Abrir enlace</button>
+            </div>
+            <p id="linkOk" class="hidden mt-1 text-[11px] text-green-700 dark:text-green-400">Enlace válido: ya puedes compartirlo.</p>
+          </div>
+          <div>
+            <label class="lbl" for="waMsg">Mensaje para compartir</label>
+            <textarea id="waMsg" class="field !text-xs" rows="3" data-f="waMsg" placeholder="Se arma solo cuando pegas el enlace. Puedes escribir {enlace} donde quieras que aparezca."></textarea>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn bg-green-600 hover:bg-green-700 text-white" data-act="link-wa"><i data-lucide="message-circle" class="h-4 w-4"></i>Compartir por WhatsApp</button>
+            <button type="button" class="btn btn-ghost" data-act="link-msg"><i data-lucide="message-square-text" class="h-4 w-4"></i>Copiar mensaje</button>
+          </div>
+          <p class="rounded-xl border border-[#e2d8c3] dark:border-zinc-700 bg-gold-50 dark:bg-zinc-800 px-3 py-2 text-center text-sm font-semibold text-gold-700 dark:text-gold-300">¡Excelente trabajo!</p>
+        </div>
+      </div>
+
+      <div class="flex justify-start no-print"><button type="button" class="btn btn-ghost" data-act="goto" data-t="preview"><i data-lucide="arrow-left" class="h-4 w-4"></i>Anterior</button></div>
+    </section>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="no-print border-t border-[#e9e4d8] dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/70 mt-4">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-2 text-center sm:text-left">
+      <div class="flex items-center gap-2.5">
+        <div class="h-7 w-7 shrink-0 rounded-lg bg-gold-500 text-white flex items-center justify-center"><i data-lucide="graduation-cap" class="h-4 w-4"></i></div>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-zinc-300">Generador de Cuestionario. Desarrollado / Hecho por <span class="font-semibold text-gold-700 dark:text-gold-300">Mereyda Minaya Ciriaco</span></p>
+      </div>
+      <p class="text-[11px] text-slate-400 dark:text-zinc-500">Programa independiente del Asistente Generador de Proyectos</p>
+    </div>
+  </footer>
+</div>
+
+<div id="printArea" class="cq-sheet"></div>
+
+<script>
+const DOCX_PARTES = {
+  '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>',
+  '_rels/.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+  'word/_rels/document.xml.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+  'word/styles.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="es-PE"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>'
+};
+
+// ZIP sin compresion (metodo "store"): suficiente y valido para .docx
+const CRC_TABLA = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(u8) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = CRC_TABLA[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function zipStore(archivos) {
+  const enc = new TextEncoder();
+  const locales = [], centrales = [];
+  let offset = 0;
+  archivos.forEach(({ nombre, datos }) => {
+    const nb = enc.encode(nombre);
+    const d = typeof datos === 'string' ? enc.encode(datos) : datos;
+    const crc = crc32(d);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 33, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, d.length, true); lh.setUint32(22, d.length, true);
+    lh.setUint16(26, nb.length, true); lh.setUint16(28, 0, true);
+    locales.push(new Uint8Array(lh.buffer), nb, d);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 33, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, d.length, true); ch.setUint32(24, d.length, true);
+    ch.setUint16(28, nb.length, true); ch.setUint32(42, offset, true);
+    centrales.push(new Uint8Array(ch.buffer), nb);
+    offset += 30 + nb.length + d.length;
+  });
+  const tamCentral = centrales.reduce((a, b) => a + b.length, 0);
+  const fin = new DataView(new ArrayBuffer(22));
+  fin.setUint32(0, 0x06054b50, true);
+  fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+  fin.setUint32(12, tamCentral, true); fin.setUint32(16, offset, true);
+  return new Blob([...locales, ...centrales, new Uint8Array(fin.buffer)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+
+
+// =========================================================
+// GENERADOR DE CUESTIONARIO (aplicación independiente)
+// =========================================================
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const escX = esc;
+const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+const lowerFirst = s => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const vacio = s => !s || !String(s).trim();
+
+const LS_KEY = 'generadorCuestionario:v1';
+const LS_HIST = 'generadorCuestionario:historial:v1';
+const LS_TEMA = 'generadorCuestionario:tema';
+const TABS = ['carga', 'items', 'legal', 'socio', 'preview', 'export'];
+
+const ESCALAS = [
+  { id: 'dicotomica', nombre: 'Graduado (Sí / No)', n: ['Sí', 'Quizás sí', 'Indeciso', 'Quizá no', 'No'] },
+  { id: 'frecuencia', nombre: 'Frecuencia', n: ['Siempre', 'Casi siempre', 'A veces', 'Casi nunca', 'Nunca'] },
+  { id: 'acuerdo', nombre: 'Acuerdo', n: ['De acuerdo', 'Casi de acuerdo', 'Ni de acuerdo, ni en desacuerdo', 'Casi en desacuerdo', 'En desacuerdo'] },
+  { id: 'calidad', nombre: 'Calidad', n: ['Excelente', 'Bueno', 'Regular', 'Malo', 'Pésimo'] },
+  { id: 'nivel', nombre: 'Nivel / magnitud', n: ['Alto', 'Casi alto', 'Regular', 'Casi bajo', 'Bajo'] },
+  { id: 'importancia', nombre: 'Importancia', n: ['Muy importante', 'Importante', 'Moderadamente importante', 'Poco importante', 'Nada importante'] },
+  { id: 'veracidad', nombre: 'Veracidad', n: ['Completamente verdadero', 'Verdadero', 'Ni falso, ni verdadero', 'Falso', 'Completamente falso'] },
+  { id: 'custom', nombre: 'Personalizada (escribe tus 5 niveles)', n: null }
+];
+const CARAS = ['😄', '🙂', '😐', '🙁', '😞'];
+const FONT = "'Times New Roman',Times,serif";
+const FONT_EMOJI = "'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
+const FONT_SIMB = "'Segoe UI Symbol','Arial Unicode MS',sans-serif";
+
+const NORMAS = [
+  { id: 'l29733', corto: 'la Ley N.° 29733, Ley de Protección de Datos Personales, y su reglamento', nombre: 'Ley N.° 29733 — Ley de Protección de Datos Personales (y su reglamento)', desc: 'Regula el tratamiento de datos personales y exige consentimiento libre e informado.' },
+  { id: 'd1353', corto: 'el Decreto Legislativo N.° 1353, que fortalece el régimen de protección de datos personales', nombre: 'Decreto Legislativo N.° 1353', desc: 'Crea la Autoridad Nacional de Transparencia y Acceso a la Información Pública y fortalece la protección de datos personales.' },
+  { id: 'd604', corto: 'el Decreto Legislativo N.° 604 (Ley de Organización y Funciones del INEI) sobre el secreto estadístico', nombre: 'Decreto Legislativo N.° 604 — Secreto estadístico', desc: 'Ley del INEI que establece la reserva de la información individual recogida con fines estadísticos.' }
+];
+
+// ---------------------------------------------------------
+// Estado y autoguardado
+// ---------------------------------------------------------
+function nuevoEstado() {
+  return {
+    tab: 'carga',
+    titulo: '', poblacion: '', entrada: '',
+    vars: [],
+    escala: 'frecuencia', caritas: true,
+    custom: ['Totalmente de acuerdo', 'De acuerdo', 'Ni de acuerdo ni en desacuerdo', 'En desacuerdo', 'Totalmente en desacuerdo'],
+    imgs: [null, null, null, null, null],
+    normas: { l29733: true, d1353: true, d604: true },
+    entidad: '', uso: 'académicos y estadísticos', legalEd: null,
+    socio: null,
+    anexo: '2',
+    universidad: 'Universidad Nacional Santiago Antúnez de Mayolo',
+    escuela: 'Escuela Profesional de Administración',
+    presEd: null, instrEd: null,
+    formato: 'circulo',
+    formsUrl: '', waMsg: ''
+  };
+}
+let Q = nuevoEstado();
+
+function normalizar(o) {
+  const b = nuevoEstado();
+  const r = Object.assign(b, o && typeof o === 'object' ? o : {});
+  if (!TABS.includes(r.tab)) r.tab = 'carga';
+  if (!Array.isArray(r.vars)) r.vars = [];
+  r.vars = r.vars.map(v => ({
+    nombre: String(v.nombre || ''),
+    def: String(v.def || ''),
+    dims: (Array.isArray(v.dims) ? v.dims : []).map(d => ({
+      nombre: String(d.nombre || ''),
+      items: (Array.isArray(d.items) ? d.items : []).map(it => ({ ind: String(it.ind || ''), txt: String(it.txt || ''), gen: !!it.gen }))
+    }))
+  }));
+  if (!Array.isArray(r.custom) || r.custom.length !== 5) r.custom = nuevoEstado().custom;
+  r.imgs = [null, null, null, null, null];
+  if (!r.normas || typeof r.normas !== 'object') r.normas = nuevoEstado().normas;
+  if (!ESCALAS.some(e => e.id === r.escala)) r.escala = 'frecuencia';
+  if (!Array.isArray(r.socio)) r.socio = null;
+  r.formato = 'circulo';
+  return r;
+}
+
+let tGuardar;
+function guardar() { clearTimeout(tGuardar); tGuardar = setTimeout(guardarYa, 350); }
+function guardarYa() {
+  const el = $('saveInfo');
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(Q));
+    if (el) el.textContent = 'Guardado automáticamente · ' + new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+  } catch (_) { if (el) el.textContent = 'No se pudo guardar: almacenamiento lleno'; }
+}
+window.addEventListener('pagehide', guardarYa);
+
+// ---------------------------------------------------------
+// Interfaz basica: modal, aviso, iconos, copiar, descargar
+// ---------------------------------------------------------
+function modal(title, body, type, actions) {
+  $('modalTitle').textContent = title;
+  $('modalBody').innerHTML = body;
+  $('modalIcon').className = 'mt-0.5 h-9 w-9 shrink-0 rounded-full flex items-center justify-center ' + (type === 'alert' ? 'bg-red-50 text-red-600' : 'bg-gold-100 text-gold-700');
+  $('modalIcon').innerHTML = `<i data-lucide="${type === 'alert' ? 'alert-triangle' : 'info'}" class="h-5 w-5"></i>`;
+  const list = actions || [{ t: 'Entendido', c: 'btn btn-gold', f: closeModal }];
+  $('modalActions').innerHTML = list.map((a, i) => `<button type="button" class="${a.c}" data-mi="${i}">${a.t}</button>`).join('');
+  $('modalActions').querySelectorAll('button').forEach((b, i) => { b.onclick = list[i].f; });
+  $('modal').classList.remove('hidden');
+  $('modal').classList.add('flex');
+  icons();
+}
+function closeModal() { $('modal').classList.add('hidden'); $('modal').classList.remove('flex'); }
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 rounded-xl bg-zinc-900 text-white text-sm px-4 py-2.5 shadow-lg fade no-print';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2400);
+}
+function icons() { try { if (window.lucide) lucide.createIcons(); } catch (_) {} }
+
+async function copiarRico(html, txt, msg) {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([txt], { type: 'text/plain' }) })]);
+  } catch (_) {
+    const d = document.createElement('div');
+    d.innerHTML = html;
+    d.style.cssText = 'position:fixed;left:-9999px';
+    document.body.appendChild(d);
+    const r = document.createRange();
+    r.selectNodeContents(d);
+    const s = getSelection();
+    s.removeAllRanges(); s.addRange(r);
+    document.execCommand('copy');
+    s.removeAllRanges(); d.remove();
+  }
+  toast(msg);
+}
+const copiarTexto = (t, msg) => copiarRico(`<pre>${esc(t)}</pre>`, t, msg);
+
+let DESCARGAS = null;
+try {
+  if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(x => { DESCARGAS = x; }).catch(() => {});
+} catch (_) {}
+
+async function guardarArchivo(blob, nombre, msg) {
+  if (window.claude && typeof window.claude.use === 'function') {
+    if (!DESCARGAS) { try { DESCARGAS = await window.claude.use('downloads'); } catch (_) { DESCARGAS = null; } }
+    if (!DESCARGAS) { modal('Descarga no disponible', 'En esta vista no se pueden descargar archivos. Usa las opciones de copiar.', 'alert'); return; }
+    try { await DESCARGAS.save({ filename: nombre, data: blob }); toast(msg); } catch (err) {
+      if (err && err.code === 'declined') return;
+      modal('Descarga no disponible', 'No se pudo guardar el archivo aquí.', 'alert');
+    }
+    return;
+  }
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast(msg);
+  } catch (_) { modal('Error al exportar', 'No se pudo descargar el archivo.', 'alert'); }
+}
+
+// ---------------------------------------------------------
+// PESTAÑA 1: interpretar el cuadro de operacionalizacion
+// ---------------------------------------------------------
+function dividirLinea(linea, delim) {
+  if (delim === '\t') return linea.split('\t').map(c => c.trim());
+  const out = [];
+  let cur = '', q = false;
+  for (let i = 0; i < linea.length; i++) {
+    const ch = linea[i];
+    if (ch === '"') { if (q && linea[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+    else if (ch === delim && !q) { out.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+function itemDeIndicador(ind, dim) {
+  const t = String(ind || dim || '').trim().replace(/[.;:]+$/, '');
+  return t ? `${cap(t)}: percibo que se cumple de manera adecuada.` : '';
+}
+
+function nuevaVar(n) { return { nombre: n || '', def: '', dims: [] }; }
+function nuevaDim(n) { return { nombre: n || '', items: [] }; }
+
+function parsearEtiquetado(lineas) {
+  const vars = [];
+  let v = null, d = null, ult = null;
+  const re = /^\s*(variable|dimension|indicador|item|pregunta)(\s+(independiente|dependiente|mediadora|moderadora|\d+))?\s*(n[°º.]?\s*)?\d*\s*[:\-–]/;
+  const asegurarV = () => { if (!v) { v = nuevaVar('Variable'); vars.push(v); } };
+  const asegurarD = () => { asegurarV(); if (!d) { d = nuevaDim('Dimensión'); v.dims.push(d); } };
+  lineas.forEach(l => {
+    const m = norm(l).match(re);
+    if (!m) { return; }
+    const tipo = m[1];
+    const cont = l.slice(l.search(/[:\-–]/) + 1).trim();
+    if (!cont) return;
+    if (tipo === 'variable') { v = nuevaVar(cont); vars.push(v); d = null; ult = null; }
+    else if (tipo === 'dimension') { asegurarV(); d = nuevaDim(cont); v.dims.push(d); ult = null; }
+    else if (tipo === 'indicador') { asegurarD(); ult = { ind: cont, txt: '', gen: false }; d.items.push(ult); }
+    else { asegurarD(); if (ult && !ult.txt) { ult.txt = cont; } else { ult = { ind: '', txt: cont, gen: false }; d.items.push(ult); } }
+  });
+  return vars;
+}
+
+function parsearTabla(lineas) {
+  const total = lineas.length;
+  const cuenta = c => lineas.filter(l => l.includes(c)).length;
+  let delim = '\t';
+  if (!lineas.some(l => l.includes('\t'))) {
+    delim = cuenta(';') >= cuenta(',') && cuenta(';') >= total / 2 ? ';' : cuenta('|') >= total / 2 ? '|' : ',';
+    if (delim === '|') lineas = lineas.map(l => l.split('|').join('\t')), delim = '\t';
+  }
+  const filas = lineas.map(l => dividirLinea(l, delim));
+  let cols = { v: 0, d: 1, i: 2, t: 3 };
+  const cab = filas[0].map(norm);
+  const esCab = cab.some(c => /^(variable|dimension|indicador|item|pregunta)/.test(c));
+  let datos = filas;
+  if (esCab) {
+    datos = filas.slice(1);
+    const buscar = re => cab.findIndex(c => re.test(c));
+    cols = { v: buscar(/^variable/), d: buscar(/^dimension/), i: buscar(/^indicador/), t: buscar(/^(item|pregunta|enunciado)/) };
+  } else {
+    const n = Math.max(...filas.map(f => f.length));
+    cols = n >= 4 ? { v: 0, d: 1, i: 2, t: 3 } : n === 3 ? { v: 0, d: 1, i: 2, t: -1 } : n === 2 ? { v: -1, d: 0, i: 1, t: -1 } : { v: -1, d: -1, i: 0, t: -1 };
+  }
+  const get = (f, k) => (k >= 0 && f[k] !== undefined ? String(f[k]).trim() : '');
+  const vars = [];
+  let v = null, d = null;
+  const sinNum = s => s.replace(/^\s*\d+\s*[.)\-]\s*/, '').trim();
+  datos.forEach(f => {
+    const soloUna = f.filter(x => String(x).trim()).length === 1 && f.length === 1;
+    // linea de continuacion: un unico dato numerado => otro item de la dimension actual
+    if (soloUna && d && /^\s*\d+\s*[.)]/.test(f[0])) { d.items.push({ ind: '', txt: sinNum(f[0]), gen: false }); return; }
+    const cv = get(f, cols.v), cd = get(f, cols.d), ci = get(f, cols.i), ct = sinNum(get(f, cols.t));
+    if (!cv && !cd && !ci && !ct) return;
+    if (cv && (!v || norm(cv) !== norm(v.nombre))) { v = nuevaVar(cv); vars.push(v); d = null; }
+    if (!v) { v = nuevaVar('Variable'); vars.push(v); }
+    if (cd && (!d || norm(cd) !== norm(d.nombre))) { d = nuevaDim(cd); v.dims.push(d); }
+    if (!d) { d = nuevaDim('Dimensión'); v.dims.push(d); }
+    if (ci || ct) d.items.push({ ind: ci, txt: ct, gen: false });
+  });
+  return vars;
+}
+
+function parsearOperacionalizacion(texto) {
+  const lineas = String(texto || '').replace(/\r/g, '').split('\n').filter(l => l.trim());
+  if (!lineas.length) return [];
+  const etiquetado = lineas.some(l => /^\s*(variable|dimension|indicador|item|pregunta)(\s+(independiente|dependiente|mediadora|moderadora|\d+))?\s*(n[°º.]?\s*)?\d*\s*[:\-–]/.test(norm(l)));
+  const vars = etiquetado ? parsearEtiquetado(lineas) : parsearTabla(lineas);
+  // Redacta los items que vienen vacios a partir del indicador
+  vars.forEach(v => v.dims.forEach(d => {
+    d.items = d.items.filter(it => it.ind || it.txt);
+    d.items.forEach(it => { if (!it.txt) { it.txt = itemDeIndicador(it.ind, d.nombre); it.gen = true; } });
+  }));
+  return vars.filter(v => v.dims.length);
+}
+
+function resumen() {
+  let d = 0, i = 0;
+  Q.vars.forEach(v => { d += v.dims.length; v.dims.forEach(x => { i += x.items.filter(it => String(it.txt).trim()).length; }); });
+  return { v: Q.vars.length, d, i };
+}
+
+function renderResumen() {
+  const r = resumen();
+  $('resumen').textContent = `${r.v} variable(s) · ${r.d} dimensión(es) · ${r.i} ítem(s)`;
+}
+
+function renderArbol() {
+  const box = $('arbol');
+  renderResumen();
+  if (!Q.vars.length) {
+    box.innerHTML = '<p class="text-sm text-slate-500 dark:text-zinc-400">Aún no hay variables. Sube o pega tu cuadro, carga el ejemplo o agrega una variable manualmente.</p>';
+    return;
+  }
+  const btn = (act, attrs, ico, tit) => `<button type="button" class="btn btn-ghost !p-2 shrink-0" data-act="${act}" ${attrs} title="${tit}" aria-label="${tit}"><i data-lucide="${ico}" class="h-4 w-4"></i></button>`;
+  box.innerHTML = Q.vars.map((v, vi) => `
+    <div class="rounded-xl border border-[#e9e4d8] dark:border-zinc-800 bg-gold-50/50 dark:bg-zinc-900 p-3 space-y-3">
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-bold text-gold-600 whitespace-nowrap">Variable ${vi + 1}</span>
+        <input class="field" data-t="vn" data-v="${vi}" value="${esc(v.nombre)}" placeholder="Nombre de la variable" aria-label="Nombre de la variable ${vi + 1}">
+        ${btn('del-var', `data-v="${vi}"`, 'trash-2', 'Quitar variable')}
+      </div>
+      <textarea class="field !text-xs" rows="2" data-t="vd" data-v="${vi}" placeholder="Definición de la variable (opcional)" aria-label="Definición de la variable ${vi + 1}">${esc(v.def)}</textarea>
+      ${v.dims.map((d, di) => `
+        <div class="ml-2 pl-3 border-l-2 border-gold-200 dark:border-gold-800 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold text-gold-700 dark:text-gold-300 whitespace-nowrap">Dimensión ${di + 1}</span>
+            <input class="field" data-t="dn" data-v="${vi}" data-d="${di}" value="${esc(d.nombre)}" placeholder="Nombre de la dimensión" aria-label="Nombre de la dimensión ${di + 1}">
+            ${btn('del-dim', `data-v="${vi}" data-d="${di}"`, 'trash-2', 'Quitar dimensión')}
+          </div>
+          ${d.items.map((it, ii) => `
+            <div class="grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] items-start">
+              <input class="field !text-xs" data-t="ind" data-v="${vi}" data-d="${di}" data-i="${ii}" value="${esc(it.ind)}" placeholder="Indicador (opcional)" aria-label="Indicador ${ii + 1}">
+              <div><textarea class="field !text-xs" rows="2" data-t="txt" data-v="${vi}" data-d="${di}" data-i="${ii}" placeholder="Ítem del cuestionario" aria-label="Ítem ${ii + 1}">${esc(it.txt)}</textarea>
+              ${it.gen ? '<span class="text-[10px] text-gold-700 dark:text-gold-300 italic">Redactado a partir del indicador: edítalo si lo deseas</span>' : ''}</div>
+              ${btn('del-item', `data-v="${vi}" data-d="${di}" data-i="${ii}"`, 'x', 'Quitar ítem')}
+            </div>`).join('')}
+          <button type="button" class="text-xs font-semibold text-gold-700 dark:text-gold-300 hover:underline" data-act="add-item" data-v="${vi}" data-d="${di}">+ Agregar ítem</button>
+        </div>`).join('')}
+      <button type="button" class="text-xs font-semibold text-gold-700 dark:text-gold-300 hover:underline ml-2" data-act="add-dim" data-v="${vi}">+ Agregar dimensión</button>
+    </div>`).join('');
+  icons();
+}
+
+function aplicarVars(nuevas, modo) {
+  Q.vars = modo === 'agregar' ? Q.vars.concat(nuevas) : nuevas;
+  renderArbol();
+  guardar();
+  const r = resumen();
+  toast(`Se cargaron ${r.v} variable(s) y ${r.i} ítem(s)`);
+}
+
+function interpretar() {
+  const nuevas = parsearOperacionalizacion($('entrada').value);
+  if (!nuevas.length) {
+    modal('No se pudo interpretar el cuadro', 'Revisa que tenga columnas <b>Variable, Dimensión, Indicador e Ítem</b> separadas por tabulaciones, punto y coma o comas, o use líneas como <b>Variable: …</b>, <b>Dimensión: …</b>, <b>Indicador: …</b>, <b>Ítem: …</b>. Puedes descargar la plantilla como guía.', 'alert');
+    return;
+  }
+  ofrecerCarga(nuevas);
+}
+
+function ofrecerCarga(nuevas) {
+  if (!Q.vars.length) { aplicarVars(nuevas, 'reemplazar'); return; }
+  modal('Ya tienes variables cargadas', '¿Quieres reemplazarlas por las nuevas o agregar las nuevas al final?', 'info', [
+    { t: 'Cancelar', c: 'btn btn-ghost', f: closeModal },
+    { t: 'Agregar al final', c: 'btn btn-ghost', f: () => { closeModal(); aplicarVars(nuevas, 'agregar'); } },
+    { t: 'Reemplazar', c: 'btn btn-gold', f: () => { closeModal(); aplicarVars(nuevas, 'reemplazar'); } }
+  ]);
+}
+
+const EJEMPLO_GYM = [{"nombre": "Experiencia del cliente", "def": "Respuesta interna y subjetiva que tienen los clientes ante cualquier contacto directo (compra, uso y servicio) o indirecto (publicidad, reseñas y boca a boca) con una empresa (Meyer & Schwager, 2007).", "dims": [{"nombre": "Atención del personal", "items": ["Recibo un trato amable, respetuoso y oportuno por parte del personal en Gym Fitnes.", "Percibo que el personal demuestra preparación y dominio para atender mis consultas.", "Siento que el personal responde con rapidez y buena disposición ante mis necesidades.", "Me motivo a seguir participando en Gym Fitnes gracias al apoyo que recibo del personal.", "Siento que el personal en Gym Fitnes muestra poco interés por resolver mis requerimientos. (I)"]}, {"nombre": "Ambiente e infraestructura", "items": ["Considero que el ambiente e infraestructura en Gym Fitnes cumplen con estándares adecuados de orden, limpieza y funcionalidad.", "Percibo que en Gym Fitnes se realizan mejoras y mantenimiento periódico en el ambiente e infraestructura.", "Siento comodidad al utilizar o permanecer en espacios vinculados al ambiente e infraestructura.", "Considero que el ambiente e infraestructura facilitan el logro de mis objetivos en Gym Fitnes.", "Siento incomodidad debido a las limitaciones actuales del ambiente e infraestructura en Gym Fitnes. (I)"]}, {"nombre": "Horarios y comodidad", "items": ["Considero que los horarios y comodidad en Gym Fitnes se ajustan convenientemente a mis actividades.", "Percibo cumplimiento y puntualidad respecto a los horarios y comodidad establecidos en Gym Fitnes.", "Siento flexibilidad y facilidad para organizarme según los horarios y comodidad en Gym Fitnes.", "Recibo información oportuna sobre cualquier ajuste en los horarios y comodidad en Gym Fitnes.", "Siento que las restricciones en los horarios y comodidad en Gym Fitnes dificultan mi normal desenvolvimiento. (I)"]}]}, {"nombre": "Calidad del servicio percibida", "def": "Juicio global del consumidor sobre la excelencia o superioridad de un servicio, resultante de comparar sus expectativas previas con el desempeño real recibido (Parasuraman et al., 1988).", "dims": [{"nombre": "Entrenadores", "items": ["Considero que los entrenadores en Gym Fitnes adaptan sus indicaciones a mis necesidades específicas.", "Percibo que los entrenadores cuentan con la experiencia técnica necesaria para guiarme correctamente.", "Recibo retroalimentación útil y constante por parte de los entrenadores en Gym Fitnes.", "Me motivo a esforzarme más gracias al acompañamiento que recibo de los entrenadores.", "Siento que los entrenadores en Gym Fitnes descuidan el seguimiento de mi progreso. (I)"]}, {"nombre": "Máquinas", "items": ["Percibo que las máquinas en Gym Fitnes se encuentran en buen estado operativo y de conservación.", "Considero que las máquinas brindan las condiciones de seguridad y confort que requiero.", "Siento que cuento con suficiente disponibilidad y acceso a las máquinas en Gym Fitnes.", "Me motivo a desarrollar mis actividades gracias a la calidad de las máquinas en Gym Fitnes.", "Percibo fallas o descuidos en las máquinas en Gym Fitnes que afectan mi desempeño o experiencia. (I)"]}, {"nombre": "Precio", "items": ["Considero que el precio en Gym Fitnes guarda una relación justa con los beneficios recibidos.", "Percibo claridad y transparencia en la información relacionada con el precio en Gym Fitnes.", "Siento conformidad con la forma en que se gestiona el precio en Gym Fitnes.", "Considero que el precio resulta adecuado frente a mis expectativas.", "Percibo que el precio en Gym Fitnes genera inconvenientes o insatisfacción en mi experiencia. (I)"]}]}];
+
+function cargarEjemplo() {
+  const hacer = () => {
+    closeModal();
+    Q.titulo = "Relación entre la experiencia del cliente y la calidad del servicio percibida en los clientes activos de Gym Fitnes, Huaraz, 2026";
+    Q.poblacion = 'clientes';
+    Q.entrada = '';
+    Q.socio = null;
+    $('entrada').value = '';
+    Q.vars = EJEMPLO_GYM.map(v => ({ nombre: v.nombre, def: v.def, dims: v.dims.map(d => ({ nombre: d.nombre, items: d.items.map(t => ({ ind: '', txt: t, gen: false })) })) }));
+    setCampos(); renderArbol(); guardar();
+    toast('Ejemplo cargado');
+  };
+  if (!Q.vars.length && vacio(Q.titulo)) { hacer(); return; }
+  modal('¿Cargar el ejemplo?', 'Se reemplazarán el título y las variables actuales. Si quieres conservarlos, guarda antes una versión con «Guardar en historial».', 'info', [
+    { t: 'Cancelar', c: 'btn btn-ghost', f: closeModal },
+    { t: 'Sí, cargar ejemplo', c: 'btn btn-gold', f: hacer }
+  ]);
+}
+
+let SHEETJS = null;
+function cargarSheetJS() {
+  if (window.XLSX) return Promise.resolve();
+  if (SHEETJS) return SHEETJS;
+  SHEETJS = new Promise((ok, mal) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = ok; s.onerror = () => { SHEETJS = null; mal(new Error('sin red')); };
+    document.head.appendChild(s);
+  });
+  return SHEETJS;
+}
+
+// Lector de la tabla de operacionalizacion en Word (.docx) con mammoth.js
+function cargarMammoth() {
+  if (window.mammoth) return Promise.resolve();
+  return new Promise((ok, mal) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';
+    s.onload = ok; s.onerror = () => mal(new Error('sin red'));
+    document.head.appendChild(s);
+  });
+}
+
+// Divide la celda de ítems en preguntas individuales (párrafos, saltos de línea o "1. ... 2. ...")
+function partirItems(txt) {
+  let lineas = String(txt || '').split('\n').map(x => x.trim()).filter(Boolean);
+  if (lineas.length === 1 && (lineas[0].match(/(^|\s)\d+\s*[.)]\s/g) || []).length > 1) lineas = lineas[0].split(/\s+(?=\d+\s*[.)]\s)/);
+  return lineas.map(x => x.replace(/^\d+\s*[.)\-]\s*/, '').trim()).filter(Boolean);
+}
+
+function textoCeldaWord(cell) {
+  const c = cell.cloneNode(true);
+  c.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+  // párrafos y elementos de lista (la numeración automática de Word llega como <ol><li>)
+  const bloques = Array.from(c.querySelectorAll('p, li')).filter(el => !el.querySelector('p, li'));
+  const lineas = bloques.map(el => el.textContent.trim()).filter(Boolean);
+  return lineas.length ? lineas.join('\n') : c.textContent.trim();
+}
+
+async function procesarWord(file) {
+  try {
+    await cargarMammoth();
+    const arrayBuffer = await file.arrayBuffer();
+    const result = await mammoth.convertToHtml({ arrayBuffer });
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = result.value;
+    const tablas = Array.from(tempDiv.querySelectorAll('table'));
+    if (!tablas.length) { modal('No se encontró una tabla', 'El documento Word no contiene ninguna tabla. Revisa que el cuadro de operacionalización esté en una tabla.', 'alert'); return; }
+
+    // Expande celdas combinadas (rowspan / colspan) en una matriz
+    const aGrid = tabla => {
+      const grid = [];
+      Array.from(tabla.querySelectorAll('tr')).forEach((tr, r) => {
+        if (!grid[r]) grid[r] = [];
+        let c = 0;
+        Array.from(tr.children).filter(x => /^(td|th)$/i.test(x.tagName)).forEach(cell => {
+          while (grid[r][c] !== undefined) c++;
+          const rs = parseInt(cell.getAttribute('rowspan') || '1', 10) || 1;
+          const cs = parseInt(cell.getAttribute('colspan') || '1', 10) || 1;
+          const texto = textoCeldaWord(cell);
+          for (let i = 0; i < rs; i++) for (let j = 0; j < cs; j++) { if (!grid[r + i]) grid[r + i] = []; grid[r + i][c + j] = texto; }
+          c += cs;
+        });
+      });
+      return grid;
+    };
+    const esCab = fila => { const h = (fila || []).map(x => norm(x)); return h.some(x => x.includes('variable')) && h.some(x => x.includes('item') || x.includes('dimension') || x.includes('pregunt')); };
+    let grid = null, filaCab = 0;
+    for (const t of tablas) {
+      const g = aGrid(t);
+      const k = g.findIndex(esCab);
+      if (k >= 0) { grid = g; filaCab = k; break; }
+    }
+    if (!grid) { grid = aGrid(tablas[0]); filaCab = 0; }
+
+    // Índices de columnas por el encabezado (se ignora «Definición»)
+    const cab = (grid[filaCab] || []).map(x => norm(x));
+    const ncol = Math.max(...grid.map(f => (f ? f.length : 0)));
+    let iV = cab.findIndex(h => h.includes('variable'));
+    let iD = cab.findIndex(h => h.includes('dimension'));
+    let iI = cab.findIndex(h => h.includes('item') || h.includes('pregunt') || h.includes('enunciado'));
+    if (iV < 0) iV = 0;
+    if (iD < 0) iD = ncol >= 4 ? 2 : 1;
+    if (iI < 0) iI = ncol - 1;
+
+    const una = x => String(x || '').replace(/\s*\n\s*/g, ' ').trim();
+    const vars = [];
+    let v = null, d = null;
+    grid.slice(filaCab + 1).forEach(f => {
+      if (!f) return;
+      const rv = una(f[iV]), rd = una(f[iD]), ri = String(f[iI] || '');
+      if (!rv && !rd && !ri.trim()) return;
+      // Propaga hacia abajo: una variable o dimensión nueva solo cuando cambia el texto
+      if (rv && (!v || norm(rv) !== norm(v.nombre))) { v = nuevaVar(rv); vars.push(v); d = null; }
+      if (!v) { v = nuevaVar('Variable'); vars.push(v); }
+      if (rd && (!d || norm(rd) !== norm(d.nombre))) { d = nuevaDim(rd); v.dims.push(d); }
+      if (!d) { d = nuevaDim('Dimensión'); v.dims.push(d); }
+      partirItems(ri).forEach(t => d.items.push({ ind: '', txt: t, gen: false }));
+    });
+    const limpias = vars.map(x => ({ nombre: x.nombre, dims: x.dims.filter(y => y.items.length) })).filter(x => x.dims.length);
+    if (!limpias.length) { modal('No se pudieron leer los ítems', 'Revisa que la tabla tenga las columnas <b>Variables, Dimensiones e Ítems</b> con los ítems escritos en la última columna.', 'alert'); return; }
+    ofrecerCarga(limpias);
+  } catch (err) {
+    modal('No se pudo leer el Word', 'Para leer archivos .docx se necesita conexión a internet (librería mammoth.js) y que el archivo sea un .docx válido. Como alternativa, copia la tabla desde Word y pégala en el cuadro.', 'alert');
+  }
+}
+
+function leerArchivoEntrada(file) {
+  if (!file) return;
+  const nombre = file.name.toLowerCase();
+  const poner = txt => { $('entrada').value = txt; Q.entrada = txt; guardar(); interpretar(); };
+  if (/\.(xlsx|xls)$/.test(nombre)) {
+    cargarSheetJS().then(() => file.arrayBuffer()).then(buf => {
+      const wb = XLSX.read(buf, { type: 'array' });
+      poner(XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]], { FS: '\t' }));
+    }).catch(() => modal('No se pudo leer el Excel', 'Para leer .xlsx se necesita conexión a internet. Como alternativa, guarda la hoja como CSV o copia las celdas y pégalas en el cuadro.', 'alert'));
+    return;
+  }
+  if (/\.docx$/.test(nombre)) { procesarWord(file); return; }
+  const fr = new FileReader();
+  fr.onerror = () => modal('No se pudo leer el archivo', 'Prueba con un archivo .csv, .tsv o .txt.', 'alert');
+  fr.onload = () => poner(String(fr.result).replace(/^\ufeff/, ''));
+  fr.readAsText(file, 'utf-8');
+}
+
+// ---------------------------------------------------------
+// Escala Likert y caritas
+// ---------------------------------------------------------
+function niveles() {
+  const e = ESCALAS.find(x => x.id === Q.escala) || ESCALAS[1];
+  const labels = e.n || Q.custom.map((s, i) => String(s).trim() || 'Nivel ' + (5 - i));
+  return labels.map((label, i) => ({ v: 5 - i, label, cara: CARAS[i] }));
+}
+
+function renderEscalas() {
+  $('escalas').innerHTML = ESCALAS.map(e => {
+    const n = e.n || Q.custom;
+    return `<button type="button" class="cq-esc" data-act="escala" data-v="${e.id}" aria-pressed="${Q.escala === e.id}">
+      <div class="text-xs font-bold mb-1.5 text-gold-700 dark:text-gold-300">${esc(e.nombre)}</div>
+      <div class="flex gap-1">${n.map((l, i) => `<div class="flex-1 min-w-0 text-center"><span class="cq-dot">${5 - i}</span><div class="text-[10px] leading-tight mt-1 break-words">${esc(l)}</div></div>`).join('')}</div>
+    </button>`;
+  }).join('');
+}
+
+function renderCustom() {
+  const box = $('customBox');
+  box.classList.toggle('hidden', Q.escala !== 'custom');
+  box.innerHTML = Q.escala === 'custom'
+    ? Q.custom.map((l, i) => `<div><label class="lbl" for="cu-${i}">Nivel ${5 - i}</label><input id="cu-${i}" class="field !text-xs" data-cu="${i}" value="${esc(l)}"></div>`).join('')
+    : '';
+}
+
+function renderCaras() {
+  const box = $('carasBox');
+  box.classList.toggle('hidden', !Q.caritas);
+  if (!Q.caritas) { box.innerHTML = ''; return; }
+  const nv = niveles();
+  box.innerHTML = `<span class="lbl">Caritas de la escala (de mayor a menor acuerdo)</span>
+    <div class="grid grid-cols-5 gap-2">${nv.map((n, i) => {
+      const im = Q.imgs[i];
+      return `<div class="rounded-xl border border-[#e9e4d8] dark:border-zinc-800 p-2 text-center space-y-1.5">
+        <div class="text-[11px] font-bold text-gold-700 dark:text-gold-300">Nivel ${n.v}</div>
+        <div class="h-9 flex items-center justify-center">${im ? `<img src="${im.src}" alt="" class="h-8 w-auto">` : `<span class="text-2xl" style="font-family:${FONT_EMOJI}">${CARAS[i]}</span>`}</div>
+        <div class="flex items-center justify-center gap-1">
+        </div></div>`;
+    }).join('')}</div>`;
+  icons();
+}
+
+function cargarCara(i, file) {
+  if (!file) return;
+  const fr = new FileReader();
+  fr.onerror = () => modal('Imagen no válida', 'No se pudo leer la imagen. Prueba con un archivo .jpg o .png.', 'alert');
+  fr.onload = () => {
+    const img = new Image();
+    img.onerror = () => modal('Imagen no válida', 'No se pudo abrir la imagen. Prueba con un archivo .jpg o .png.', 'alert');
+    img.onload = () => {
+      const w0 = img.naturalWidth || 96, h0 = img.naturalHeight || 96;
+      const k = Math.min(1, 96 / h0), w = Math.max(1, Math.round(w0 * k)), h = Math.max(1, Math.round(h0 * k));
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      Q.imgs[i] = { src: cv.toDataURL('image/png'), w, h };
+      renderCaras(); guardar();
+    };
+    img.src = String(fr.result);
+  };
+  fr.readAsDataURL(file);
+}
+
+// ---------------------------------------------------------
+// PESTAÑA 2: clausula legal
+// ---------------------------------------------------------
+function unirY(arr) {
+  if (arr.length <= 1) return arr.join('');
+  return arr.slice(0, -1).join(', ') + ' y ' + arr[arr.length - 1];
+}
+function entidadEff() { return vacio(Q.entidad) ? Q.universidad : Q.entidad.trim(); }
+function legalAuto() {
+  const lista = NORMAS.filter(n => Q.normas[n.id]).map(n => n.corto);
+  const marco = lista.length ? 'En cumplimiento de ' + unirY(lista) : 'En cumplimiento de la normativa vigente sobre protección de datos personales';
+  return `${marco}, se garantiza que la información que usted brinde será tratada con carácter estrictamente confidencial y reservado, y se utilizará únicamente con fines ${Q.uso.trim() || 'académicos'} en el marco del presente estudio, desarrollado en la ${entidadEff()}. Los resultados se presentarán de forma agregada, sin identificar a los participantes. Su participación es voluntaria y usted puede retirarse en cualquier momento.`;
+}
+const legalEff = () => (vacio(Q.legalEd) ? legalAuto() : Q.legalEd.trim());
+
+function renderNormas() {
+  $('normasBox').innerHTML = NORMAS.map(n => `
+    <label class="flex items-start gap-3 rounded-xl border border-[#e9e4d8] dark:border-zinc-800 p-3 cursor-pointer hover:bg-gold-50 dark:hover:bg-zinc-900">
+      <input type="checkbox" class="accent-[#b8893b] h-4 w-4 mt-1" data-norma="${n.id}" ${Q.normas[n.id] ? 'checked' : ''}>
+      <span><span class="block text-sm font-bold">${esc(n.nombre)}</span><span class="block text-xs text-slate-500 dark:text-zinc-400">${esc(n.desc)}</span></span>
+    </label>`).join('');
+}
+
+// ---------------------------------------------------------
+// PESTAÑA 3: datos sociodemograficos
+// ---------------------------------------------------------
+function perfil() {
+  const t = norm(Q.poblacion + ' ' + Q.titulo);
+  if (/docente|profesor|maestr/.test(t)) return { id: 'docentes', nombre: 'Docentes' };
+  if (/estudiant|alumn|universitari|escolar|tesista|egresad/.test(t)) return { id: 'estudiantes', nombre: 'Estudiantes' };
+  if (/cliente|usuari|consumidor|turista|visitante|comprador|paciente|huesped|comensal/.test(t)) return { id: 'clientes', nombre: 'Clientes / usuarios' };
+  if (/colaborador|trabajador|empleado|personal|servidor|operario|funcionario|administrativ/.test(t)) return { id: 'trabajadores', nombre: 'Trabajadores / colaboradores' };
+  if (/product|agricultor|ganader|pescador|artesan|comerciante|socio|emprendedor|mype|empresari|propietari|gerente/.test(t)) return { id: 'productores', nombre: 'Productores / empresarios' };
+  return { id: 'general', nombre: 'Población general' };
+}
+
+function socioAuto() {
+  const q = [
+    { t: 'Género', o: ['Femenino', 'Masculino'] },
+    { t: 'Edad', o: ['18 a 25', '26 a 35', '36 a 45', '46 a 55', '56 a más'] },
+    { t: 'Ocupación', o: ['Trabajador dependiente', 'Independiente', 'Labores de hogar o ama de casa', 'Desempleado', 'Jubilado', 'Estudiante'] }
+  ];
+  const id = perfil().id;
+  if (id === 'docentes') {
+    q.push({ t: 'Condición laboral', o: ['Nombrado(a)', 'Contratado(a)'] });
+    q.push({ t: 'Tiempo de servicio', o: ['Menos de 5 años', '5 a 10 años', '11 a 20 años', 'Más de 20 años'] });
+  } else if (id === 'estudiantes') {
+    q.push({ t: 'Ciclo de estudios', o: ['I y II', 'III y IV', 'V y VI', 'VII y VIII', 'IX y X'] });
+  } else if (id === 'clientes') {
+    q.push({ t: 'Frecuencia con la que utiliza el servicio', o: ['Primera vez', 'Ocasionalmente', 'Frecuentemente', 'Muy frecuentemente'] });
+  } else if (id === 'trabajadores') {
+    q.push({ t: 'Tiempo en la organización', o: ['Menos de 1 año', '1 a 3 años', '4 a 6 años', 'Más de 6 años'] });
+  } else if (id === 'productores') {
+    q.push({ t: 'Años en la actividad', o: ['Menos de 3 años', '3 a 5 años', '6 a 10 años', 'Más de 10 años'] });
+  }
+  return q;
+}
+const SUGERENCIAS = [
+  { t: 'Estado civil', o: ['Soltero(a)', 'Casado(a)', 'Conviviente', 'Divorciado(a)', 'Viudo(a)'] },
+  { t: 'Grado de instrucción', o: ['Primaria', 'Secundaria', 'Técnico', 'Universitario', 'Posgrado'] },
+  { t: 'Condición laboral', o: ['Nombrado(a)', 'Contratado(a)', 'Independiente', 'Otro'] },
+  { t: 'Tiempo de servicio', o: ['Menos de 1 año', '1 a 3 años', '4 a 6 años', 'Más de 6 años'] }
+];
+const socioBase = () => socioAuto().slice(0, 3);
+const socio = () => (Array.isArray(Q.socio) ? Q.socio : socioBase());
+function socioEditable() {
+  if (!Array.isArray(Q.socio)) Q.socio = socioBase().map(x => ({ t: x.t, o: x.o.slice() }));
+  return Q.socio;
+}
+
+function renderSocio() {
+  $('perfilNombre').textContent = perfil().nombre;
+  $('socioList').innerHTML = socio().map((q, i) => `
+    <div class="rounded-xl border border-[#e9e4d8] dark:border-zinc-800 bg-gold-50/60 dark:bg-zinc-900 p-3 space-y-2">
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-bold text-gold-600">${i + 1}</span>
+        <input class="field" list="sugSocio" data-so="t" data-i="${i}" value="${esc(q.t)}" aria-label="Pregunta ${i + 1}">
+        <button type="button" class="btn btn-ghost !p-2" data-act="soc-del" data-i="${i}" title="Quitar pregunta" aria-label="Quitar pregunta"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+      </div>
+      <input class="field !text-xs" data-so="o" data-i="${i}" value="${esc(q.o.join(', '))}" placeholder="Opciones separadas por coma (vacío = respuesta abierta)" aria-label="Opciones de la pregunta ${i + 1}">
+    </div>`).join('');
+  icons();
+}
+
+// ---------------------------------------------------------
+// Textos de la hoja
+// ---------------------------------------------------------
+const INSTR_AUTO = 'Lea cuidadosamente cada enunciado y marque con una equis (X) la alternativa que mejor refleje su opinión, según la escala de valoración indicada. No existen respuestas correctas ni incorrectas. Por favor, responda todos los enunciados.';
+const instrEff = () => (vacio(Q.instrEd) ? INSTR_AUTO : Q.instrEd.trim());
+function lcFirst(t) {
+  t = String(t).trim().replace(/[.\s]+$/, '');
+  return /^[A-ZÁÉÍÓÚÑ]{2,}(?![a-záéíóúñ])/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1);
+}
+function presAuto() {
+  const t = vacio(Q.titulo) ? '[título del cuestionario]' : lcFirst(Q.titulo);
+  return `Estimado/a participante, reciba un cordial saludo. Estamos realizando un estudio respecto a ${t}, cuyo propósito es recoger información de manera anónima y confidencial con fines estrictamente académicos. Agradecemos su valiosa colaboración.`;
+}
+const presEff = () => (vacio(Q.presEd) ? presAuto() : Q.presEd.trim());
+const tituloTxt = () => (vacio(Q.titulo) ? '[título del cuestionario]' : Q.titulo.trim());
+
+function bloques() {
+  let n = 0;
+  return Q.vars.map((v, vi) => ({
+    rol: 'Variable ' + (vi + 1),
+    nombre: v.nombre.trim(),
+    dims: v.dims.map(d => ({
+      nombre: d.nombre.trim(),
+      items: d.items.filter(it => String(it.txt).trim()).map(it => ({ n: ++n, txt: it.txt.trim() }))
+    })).filter(d => d.items.length)
+  })).filter(v => v.dims.length);
+}
+
+function caraHTML(i, pt) {
+  const im = Q.imgs[i];
+  return im
+    ? `<img src="${im.src}" alt="" style="height:${Math.round(pt * 1.15)}pt;width:auto;vertical-align:middle">`
+    : `<span style="font-size:${pt}pt;line-height:1.1;font-family:${FONT_EMOJI}">${CARAS[i]}</span>`;
+}
+
+function tablaItemsHTML() {
+  const nv = niveles(), B = bloques();
+  const f = `font-family:${FONT};`;
+  const bd = 'border:1px solid #000000;';
+  const th = `${bd}padding:3pt;text-align:center;vertical-align:middle;background:#e5e5e5;font-weight:bold;`;
+  const celda = Q.formato === 'circulo'
+    ? `<td style="${bd}padding:3pt;text-align:center"><span style="font-family:${FONT_SIMB}">○</span></td>`
+    : `<td style="${bd}padding:3pt"></td>`;
+  let t = `<table style="width:100%;border-collapse:collapse;table-layout:fixed;${f}font-size:11pt"><colgroup><col style="width:6%"><col style="width:44%">${nv.map(() => '<col style="width:10%">').join('')}</colgroup>`;
+  t += `<thead><tr><th style="${th}">N.°</th><th style="${th}">Ítems</th>` +
+    nv.map((n, i) => `<th style="${th}">${Q.caritas ? `<div>${caraHTML(i, 13)}</div>` : ''}${n.v}</th>`).join('') + '</tr></thead><tbody>';
+  if (!B.length) t += `<tr><td colspan="7" style="${bd}padding:6pt;text-align:center;color:#777777">Aún no hay ítems: cárgalos en la pestaña 2.</td></tr>`;
+  B.forEach(v => {
+    if (v.nombre) t += `<tr><td colspan="7" style="${bd}padding:3pt 5pt;background:#d4d4d4;font-weight:bold">${esc(v.rol)}: ${esc(v.nombre)}</td></tr>`;
+    v.dims.forEach(d => {
+      if (d.nombre) t += `<tr><td colspan="7" style="${bd}padding:3pt 5pt;background:#efefef;font-weight:bold;font-style:italic">Dimensión: ${esc(d.nombre)}</td></tr>`;
+      d.items.forEach(it => {
+        t += `<tr><td style="${bd}padding:3pt;text-align:center">${it.n}</td><td style="${bd}padding:3pt 5pt;text-align:left">${esc(it.txt)}</td>${nv.map(() => celda).join('')}</tr>`;
+      });
+    });
+  });
+  return t + '</tbody></table>';
+}
+
+// Hoja completa (vista previa, impresion y copia). apa = interlineado doble en los parrafos
+function hojaHTML(copy, apa) {
+  const nv = niveles(), soc = socio();
+  const f = `font-family:${FONT};`;
+  const lh = apa ? 'line-height:2;' : '';
+  const sangria = apa ? 'text-indent:0.5in;' : '';
+  const p = (x, extra, cuerpo) => `<p style="${f}${lh}margin:0 0 6pt;${extra || ''}${cuerpo ? sangria : ''}">${x}</p>`;
+  const h = x => `<p style="${f}font-weight:bold;margin:14pt 0 4pt;">${x}</p>`;
+  const circ = `<span style="font-family:${FONT_SIMB}">○</span>`;
+  const ph = s => (vacio(Q.titulo) && !copy ? `<span style="color:#b45309;font-weight:700">${esc(s)}</span>` : esc(s));
+  const opciones = o => (o && o.length
+    ? o.map(x => `<span style="white-space:nowrap;margin-right:14pt">${circ} ${esc(x)}</span>`).join(' ')
+    : '______________________________________');
+  const presTxt = esc(presEff());
+  const presHtml = vacio(Q.presEd) && vacio(Q.titulo) && !copy ? presTxt.replace('[título del cuestionario]', '<span style="color:#b45309;font-weight:700">[título del cuestionario]</span>') : presTxt;
+
+  let x = `<div style="text-align:center;${f}"><div style="font-weight:bold;font-size:13pt">${esc(Q.universidad.toUpperCase())}</div><div style="font-weight:bold">${esc(Q.escuela)}</div></div>`;
+  x += `<p style="${f}text-align:center;font-weight:bold;margin:14pt 0 0">ANEXO N.° ${esc(Q.anexo)}</p>`;
+  x += `<p style="${f}text-align:center;font-weight:bold;margin:0">CUESTIONARIO</p>`;
+  x += `<p style="${f}text-align:center;font-weight:bold;margin:0 0 10pt">${ph(tituloTxt())}</p>`;
+  x += p(presHtml, apa ? 'text-align:left' : 'text-align:justify', true);
+
+  x += h('I. CONSENTIMIENTO INFORMADO Y CONFIDENCIALIDAD');
+  x += p(esc(legalEff()), apa ? 'text-align:left' : 'text-align:justify', true);
+
+  x += h('II. DATOS SOCIODEMOGRÁFICOS');
+  soc.forEach((q, i) => {
+    x += `<p style="${f}margin:0 0 2pt"><b>${i + 1}. ${esc(q.t)}</b></p>`;
+    x += `<p style="${f}margin:0 0 6pt 14pt">${opciones(q.o)}</p>`;
+  });
+
+  x += h('III. ESTUDIO');
+  x += p(esc(instrEff()), apa ? 'text-align:left' : 'text-align:justify', true);
+  x += p('<b>Escala de valoración</b>', 'margin-bottom:3pt');
+  x += `<table style="width:100%;border-collapse:collapse;table-layout:fixed;${f}font-size:11pt"><tr>` +
+    nv.map((n, i) => `<td style="border:1px solid #000000;padding:3pt;text-align:center;vertical-align:middle">${Q.caritas ? `<div>${caraHTML(i, 16)}</div>` : ''}<b>${n.v}</b><br>${esc(n.label)}</td>`).join('') + '</tr></table>';
+  x += `<p style="${f}margin:0 0 6pt">&nbsp;</p>`;
+  x += tablaItemsHTML();
+  return x;
+}
+
+function textoPlano() {
+  const nv = niveles(), B = bloques();
+  let s = `ANEXO N.° ${Q.anexo} - CUESTIONARIO\n${tituloTxt()}\n\n${presEff()}\n\n`;
+  s += `I. CONSENTIMIENTO INFORMADO Y CONFIDENCIALIDAD\n${legalEff()}\n\n`;
+  s += 'II. DATOS SOCIODEMOGRÁFICOS\n';
+  socio().forEach((q, i) => {
+    s += `${i + 1}. ${q.t}\n`;
+    s += q.o.length ? q.o.map(o => `( ) ${o}`).join('\n') + '\n' : '(respuesta abierta)\n';
+  });
+  s += `\nIII. ESTUDIO\n${instrEff()}\nEscala: ${nv.map(n => `${n.v} = ${n.label}`).join(' | ')}\n`;
+  B.forEach(v => {
+    if (v.nombre) s += `\n${v.rol}: ${v.nombre}\n`;
+    v.dims.forEach(d => {
+      if (d.nombre) s += `Dimensión: ${d.nombre}\n`;
+      d.items.forEach(it => { s += `${it.n}. ${it.txt}\n`; });
+    });
+  });
+  return s;
+}
+
+function csvItems() {
+  const nv = niveles();
+  const fila = a => a.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';');
+  const out = [fila(['N.°', 'Variable', 'Dimensión', 'Ítem', ...nv.map(n => `${n.v} = ${n.label}`)])];
+  bloques().forEach(v => v.dims.forEach(d => d.items.forEach(it => out.push(fila([it.n, v.nombre, d.nombre, it.txt, ...nv.map(() => '')])))));
+  return '\ufeff' + out.join('\r\n');
+}
+
+// ---------------------------------------------------------
+// PESTAÑA 5: Google Apps Script
+// ---------------------------------------------------------
+function scriptForms() {
+  const nv = niveles();
+  const D = {
+    nombre: `Anexo ${Q.anexo} - Cuestionario`,
+    titulo: tituloTxt(),
+    presentacion: presEff(),
+    legal: legalEff(),
+    instr: instrEff(),
+    socio: socio().map(q => ({ t: q.t, o: q.o })),
+    cols: nv.map(n => `${n.v} = ${n.label}`),
+    grupos: []
+  };
+  bloques().forEach(v => v.dims.forEach(d => D.grupos.push({
+    t: [v.nombre ? `${v.rol}: ${v.nombre}` : '', d.nombre ? `Dimensión: ${d.nombre}` : ''].filter(Boolean).join(' - ') || 'Cuestionario',
+    rows: d.items.map(it => `${it.n}. ${it.txt}`)
+  })));
+  const payload = JSON.stringify(D, null, 2).replace(/\n/g, '\n  ');
+  return `// Generado por el Generador de Cuestionario
+// 1) Pega este código en script.google.com (Nuevo proyecto).
+// 2) Pulsa Ejecutar y acepta los permisos.
+// 3) Abre «Registro de ejecución»: allí aparecen los enlaces del formulario.
+function crearCuestionario() {
+  var D = ${payload};
+
+  var form = FormApp.create(D.nombre || 'Anexo - Cuestionario');
+  form.setTitle(D.titulo);
+  form.setDescription(D.presentacion);
+  form.setConfirmationMessage('Gracias por su participación.');
+
+  var cons = form.addMultipleChoiceItem();
+  cons.setTitle('I. Consentimiento informado: ¿Acepta participar voluntariamente en el presente estudio?');
+  cons.setHelpText(D.legal);
+  cons.setChoiceValues(['Sí, acepto participar']);
+  cons.setRequired(true);
+
+  form.addPageBreakItem().setTitle('II. Datos sociodemográficos');
+  D.socio.forEach(function (q) {
+    if (q.o && q.o.length) {
+      form.addMultipleChoiceItem().setTitle(q.t).setChoiceValues(q.o).setRequired(true);
+    } else {
+      form.addTextItem().setTitle(q.t).setRequired(true);
+    }
+  });
+
+  form.addPageBreakItem().setTitle('III. Cuestionario de estudio').setHelpText(D.instr);
+  D.grupos.forEach(function (g) {
+    form.addSectionHeaderItem().setTitle(g.t);
+    g.rows.forEach(function (pregunta) {
+      form.addMultipleChoiceItem()
+        .setTitle(pregunta)
+        .setChoiceValues(D.cols)
+        .setRequired(true);
+    });
+  });
+
+  Logger.log('Editar el formulario: ' + form.getEditUrl());
+  Logger.log('Enlace para responder: ' + form.getPublishedUrl());
+}
+`;
+}
+
+// ---------------------------------------------------------
+// Word (.docx)
+// ---------------------------------------------------------
+function wP(runs, o = {}) {
+  const sz = o.sz || 24;
+  const ppr = `<w:pPr>${o.keep ? '<w:keepNext/>' : ''}<w:spacing w:before="${o.before || 0}" w:after="${o.after === undefined ? 100 : o.after}" w:line="${o.line || 259}" w:lineRule="auto"/>` +
+    (o.ind ? `<w:ind w:left="${o.ind.left || 0}"${o.ind.hanging ? ` w:hanging="${o.ind.hanging}"` : ''}${o.ind.firstLine ? ` w:firstLine="${o.ind.firstLine}"` : ''}/>` : '') + `<w:jc w:val="${o.jc || 'left'}"/></w:pPr>`;
+  const rs = (Array.isArray(runs) ? runs : [{ t: runs }]).map(r => {
+    const fonts = r.emoji ? '<w:rFonts w:ascii="Segoe UI Emoji" w:hAnsi="Segoe UI Emoji" w:cs="Segoe UI Emoji"/>'
+      : r.sym ? '<w:rFonts w:ascii="Segoe UI Symbol" w:hAnsi="Segoe UI Symbol" w:cs="Segoe UI Symbol"/>' : '';
+    const s = r.sz || sz;
+    return `<w:r><w:rPr>${fonts}${r.b ? '<w:b/>' : ''}${r.i ? '<w:i/>' : ''}<w:sz w:val="${s}"/><w:szCs w:val="${s}"/></w:rPr><w:t xml:space="preserve">${escX(r.t === undefined ? '' : r.t)}</w:t></w:r>`;
+  }).join('');
+  return `<w:p>${ppr}${rs}</w:p>`;
+}
+function wTc(paras, w, o = {}) {
+  return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span ? `<w:gridSpan w:val="${o.span}"/>` : ''}` +
+    (o.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>` : '') + `<w:vAlign w:val="${o.va || 'center'}"/></w:tcPr>${paras.join('') || '<w:p/>'}</w:tc>`;
+}
+const wTr = (cells, o = {}) => `<w:tr><w:trPr><w:cantSplit/>${o.head ? '<w:tblHeader/>' : ''}</w:trPr>${cells.join('')}</w:tr>`;
+function wTbl(widths, rows) {
+  const bd = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(l => `<w:${l} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('');
+  return `<w:tbl><w:tblPr><w:tblW w:w="${widths.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/>` +
+    '<w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+    `<w:tblGrid>${widths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`;
+}
+function wImg(cx, cy, rid, id) {
+  const A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+  return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">' +
+    `<wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Imagen ${id}"/>` +
+    `<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="${A}" noChangeAspect="1"/></wp:cNvGraphicFramePr>` +
+    `<a:graphic xmlns:a="${A}"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">` +
+    `<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="img${id}"/><pic:cNvPicPr/></pic:nvPicPr>` +
+    `<pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+    `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>` +
+    '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+}
+const _caraCache = {};
+function caraImg(i) {
+  if (Q.imgs[i]) return Q.imgs[i];
+  if (_caraCache[i]) return _caraCache[i];
+  try {
+    const t = 96, cv = document.createElement('canvas');
+    cv.width = t; cv.height = t;
+    const c = cv.getContext('2d');
+    c.font = Math.round(t * 0.8) + 'px ' + FONT_EMOJI;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(CARAS[i], t / 2, t / 2 + t * 0.04);
+    return (_caraCache[i] = { src: cv.toDataURL('image/png'), w: t, h: t });
+  } catch (_) { return null; }
+}
+function wCara(i, sz, altoEmu) {
+  const im = caraImg(i);
+  if (im) {
+    const k = altoEmu / im.h;
+    return `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>${wImg(Math.max(1, Math.round(im.w * k)), altoEmu, 'rIdCara' + i, 20 + i)}</w:p>`;
+  }
+  return wP([{ t: CARAS[i], emoji: true, sz }], { jc: 'center', after: 0 });
+}
+
+function crearDocx() {
+  const nv = niveles(), B = bloques(), soc = socio();
+  const TW = 9638, SIM = { t: '○', sym: true };
+  let x = '';
+  x += wP([{ t: Q.universidad.toUpperCase(), b: true, sz: 26 }], { jc: 'center', after: 40 });
+  x += wP([{ t: Q.escuela, b: true }], { jc: 'center', after: 0 });
+  x += wP([{ t: 'ANEXO N.° ' + Q.anexo, b: true }], { jc: 'center', before: 240, after: 0 });
+  x += wP([{ t: 'CUESTIONARIO', b: true }], { jc: 'center', after: 0 });
+  x += wP([{ t: tituloTxt(), b: true }], { jc: 'center', after: 200 });
+  const APA = { jc: 'left', line: 480, ind: { firstLine: 720 } };
+  x += wP(presEff(), APA);
+
+  x += wP([{ t: 'I. CONSENTIMIENTO INFORMADO Y CONFIDENCIALIDAD', b: true }], { before: 200, keep: true });
+  x += wP(legalEff(), APA);
+
+  x += wP([{ t: 'II. DATOS SOCIODEMOGRÁFICOS', b: true }], { before: 200, keep: true });
+  soc.forEach((q, i) => {
+    x += wP([{ t: `${i + 1}. ${q.t}`, b: true }], { after: 40, keep: true });
+    const runs = [];
+    if (q.o.length) q.o.forEach((o, j) => { if (j) runs.push({ t: '     ' }); runs.push(SIM, { t: ' ' + o }); });
+    else runs.push({ t: '______________________________________' });
+    x += wP(runs, { ind: { left: 280 } });
+  });
+
+  x += wP([{ t: 'III. ESTUDIO', b: true }], { before: 200, keep: true });
+  x += wP(instrEff(), APA);
+  x += wP([{ t: 'Escala de valoración', b: true }], { after: 60, keep: true });
+  const wl = [1927, 1927, 1927, 1927, 1930];
+  x += wTbl(wl, [wTr(nv.map((n, i) => {
+    const ps = [];
+    if (Q.caritas) ps.push(wCara(i, 30, 288000));
+    ps.push(wP([{ t: String(n.v), b: true, sz: 22 }], { jc: 'center', after: 0 }));
+    ps.push(wP([{ t: n.label, sz: 20 }], { jc: 'center', after: 0 }));
+    return wTc(ps, wl[i]);
+  }))]);
+  x += wP('', { after: 120 });
+
+  const wi = [600, 4238, 960, 960, 960, 960, 960];
+  const head = wTr([
+    wTc([wP([{ t: 'N.°', b: true, sz: 22 }], { jc: 'center', after: 0 })], wi[0], { fill: 'E5E5E5' }),
+    wTc([wP([{ t: 'Ítems', b: true, sz: 22 }], { jc: 'center', after: 0 })], wi[1], { fill: 'E5E5E5' })
+  ].concat(nv.map((n, i) => {
+    const ps = [];
+    if (Q.caritas) ps.push(wCara(i, 26, 252000));
+    ps.push(wP([{ t: String(n.v), b: true, sz: 22 }], { jc: 'center', after: 0 }));
+    return wTc(ps, wi[i + 2], { fill: 'E5E5E5' });
+  })), { head: true });
+  const filas = [head];
+  B.forEach(v => {
+    if (v.nombre) filas.push(wTr([wTc([wP([{ t: `${v.rol}: ${v.nombre}`, b: true, sz: 22 }], { after: 0, keep: true })], TW, { span: 7, fill: 'D4D4D4' })]));
+    v.dims.forEach(d => {
+      if (d.nombre) filas.push(wTr([wTc([wP([{ t: 'Dimensión: ' + d.nombre, b: true, i: true, sz: 22 }], { after: 0, keep: true })], TW, { span: 7, fill: 'EFEFEF' })]));
+      d.items.forEach(it => {
+        filas.push(wTr([
+          wTc([wP([{ t: String(it.n), sz: 22 }], { jc: 'center', after: 0 })], wi[0]),
+          wTc([wP([{ t: it.txt, sz: 22 }], { after: 0 })], wi[1])
+        ].concat(nv.map((n, i) => wTc(Q.formato === 'circulo' ? [wP([{ t: '○', sym: true, sz: 22 }], { jc: 'center', after: 0 })] : [], wi[i + 2])))));
+      });
+    });
+  });
+  x += wTbl(wi, filas);
+
+  const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>' +
+    x + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
+
+  const partes = { ...DOCX_PARTES };
+  const extra = [];
+  let rels = '';
+  [0, 1, 2, 3, 4].forEach(i => {
+    const im = caraImg(i);
+    if (!Q.caritas || !im) return;
+    const bin = atob(String(im.src).split(',')[1] || '');
+    const u8 = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+    extra.push({ nombre: `word/media/cara${i}.png`, datos: u8 });
+    rels += `<Relationship Id="rIdCara${i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/cara${i}.png"/>`;
+  });
+  partes['[Content_Types].xml'] = partes['[Content_Types].xml'].replace('<Default Extension="xml" ContentType="application/xml"/>', '<Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>');
+  partes['word/_rels/document.xml.rels'] = partes['word/_rels/document.xml.rels'].replace('</Relationships>', rels + '</Relationships>');
+  const lista = Object.entries(partes).map(([nombre, datos]) => ({ nombre, datos }));
+  lista.push({ nombre: 'word/document.xml', datos: doc });
+  return zipStore(lista.concat(extra));
+}
+
+function descargarWord() {
+  let blob;
+  try { blob = crearDocx(); } catch (_) {
+    modal('Error al exportar', 'No se pudo generar el Word. Usa «Copiar en formato APA» y pégalo en Word.', 'alert');
+    return;
+  }
+  guardarArchivo(blob, 'anexo-cuestionario.docx', 'Documento Word (.docx) descargado');
+}
+
+function imprimir() {
+  $('printArea').innerHTML = hojaHTML(true, false);
+  document.body.classList.add('printing');
+  const quitar = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', quitar); };
+  window.addEventListener('afterprint', quitar);
+  try { window.print(); } catch (_) { quitar(); }
+}
+
+// ---------------------------------------------------------
+// Historial de versiones y JSON
+// ---------------------------------------------------------
+function histLeer() { try { const a = JSON.parse(localStorage.getItem(LS_HIST) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
+function histEscribir(a) { try { localStorage.setItem(LS_HIST, JSON.stringify(a)); return true; } catch (_) { return false; } }
+
+function renderHist() {
+  const lista = histLeer();
+  const fmt = f => { const d = new Date(f); return isNaN(d) ? '' : d.toLocaleString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+  $('histList').innerHTML = lista.length ? lista.map(h => `
+    <li class="flex items-start gap-2 rounded-lg border border-[#e9e4d8] dark:border-zinc-700 p-2.5">
+      <div class="min-w-0 flex-1"><div class="font-semibold text-sm truncate">${esc(h.nombre)}</div>
+        <div class="text-[11px] text-slate-500 dark:text-zinc-400">${esc(fmt(h.fecha))}</div>
+        <div class="text-xs text-slate-600 dark:text-zinc-300 line-clamp-2">${esc(h.titulo || '')}</div></div>
+      <div class="flex flex-col gap-1 shrink-0">
+        <button type="button" class="btn btn-ghost !py-1 !px-2.5 !text-xs" data-act="hist-restore" data-id="${esc(h.id)}">Restaurar</button>
+        <button type="button" class="btn btn-ghost !py-1 !px-2.5 !text-xs" data-act="hist-del" data-id="${esc(h.id)}">Eliminar</button>
+      </div></li>`).join('')
+    : '<li class="text-sm text-slate-500 dark:text-zinc-400 py-1">Aún no hay versiones guardadas.</li>';
+}
+
+function guardarVersion() {
+  const lista = histLeer();
+  const inp = $('histName');
+  const nombre = (inp && inp.value.trim()) || `Versión ${lista.length + 1}`;
+  lista.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nombre, fecha: new Date().toISOString(), titulo: tituloTxt(), estado: JSON.parse(JSON.stringify(Q)) });
+  lista.length = Math.min(lista.length, 30);
+  if (!histEscribir(lista)) { toast('No se pudo guardar: sin espacio en el navegador'); return; }
+  if (inp) inp.value = '';
+  renderHist();
+  toast('Versión guardada');
+}
+
+function restaurarEstado(est) {
+  Q = normalizar(est);
+  guardarYa();
+  setCampos(); renderArbol(); renderEscalas(); renderCustom(); renderCaras(); renderNormas(); renderSocio(); renderHist();
+  irTab(Q.tab, true);
+  toast('Versión restaurada');
+}
+
+function descargarJSON(todo) {
+  const datos = todo
+    ? { app: 'generador-cuestionario', version: 1, fecha: new Date().toISOString(), historial: histLeer() }
+    : { app: 'generador-cuestionario', version: 1, fecha: new Date().toISOString(), estado: Q };
+  guardarArchivo(new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' }), todo ? 'historial-cuestionario.json' : 'cuestionario-datos.json', 'Archivo JSON descargado');
+}
+
+function cargarJSON(file) {
+  if (!file) return;
+  const fr = new FileReader();
+  fr.onerror = () => modal('Archivo no válido', 'No se pudo leer el archivo JSON.', 'alert');
+  fr.onload = () => {
+    let o;
+    try { o = JSON.parse(String(fr.result)); } catch (_) { modal('Archivo no válido', 'El archivo no es un JSON válido.', 'alert'); return; }
+    if (o && o.estado) {
+      modal('¿Cargar este archivo?', 'Se reemplazará el trabajo actual. Si quieres conservarlo, guárdalo antes como versión.', 'info', [
+        { t: 'Cancelar', c: 'btn btn-ghost', f: closeModal },
+        { t: 'Sí, cargar', c: 'btn btn-gold', f: () => { closeModal(); restaurarEstado(o.estado); } }
+      ]);
+    } else if (o && Array.isArray(o.historial)) {
+      const actual = histLeer(), ids = new Set(actual.map(h => h.id));
+      const nuevos = o.historial.filter(h => h && h.id && h.estado && !ids.has(h.id));
+      histEscribir(actual.concat(nuevos).slice(0, 30));
+      renderHist();
+      toast(`Se agregaron ${nuevos.length} versión(es) al historial`);
+    } else modal('Archivo no válido', 'No parece un archivo de este programa.', 'alert');
+  };
+  fr.readAsText(file, 'utf-8');
+}
+
+// ---------------------------------------------------------
+// Enlace del cuestionario (Google Forms / WhatsApp)
+// ---------------------------------------------------------
+function enlaceValido() { return /^https?:\/\/\S+$/i.test(Q.formsUrl.trim()); }
+function mensajeWA() {
+  const url = Q.formsUrl.trim();
+  if (vacio(Q.waMsg)) return `Hola, te invito a responder el cuestionario del estudio «${tituloTxt()}». Tu participación es voluntaria y anónima: ${url}`;
+  const m = Q.waMsg.trim().replace(/\{enlace\}/g, url);
+  return m.includes(url) ? m : m + ' ' + url;
+}
+function accionEnlace(a) {
+  if (!enlaceValido()) { modal('Falta el enlace', 'Pega primero el enlace de tu Google Forms (debe empezar con https://). Lo obtienes al ejecutar el código en Apps Script o desde el botón «Enviar» de Google Forms.', 'alert'); return; }
+  const url = Q.formsUrl.trim();
+  if (a === 'link-copy') copiarTexto(url, 'Enlace copiado');
+  if (a === 'link-msg') copiarTexto(mensajeWA(), 'Mensaje completo copiado');
+  if (a === 'link-open') window.open(url, '_blank', 'noopener');
+  if (a === 'link-wa') window.open('https://wa.me/?text=' + encodeURIComponent(mensajeWA()), '_blank', 'noopener');
+  if (a === 'link-mail') window.location.href = 'mailto:?subject=' + encodeURIComponent('Cuestionario: ' + tituloTxt()) + '&body=' + encodeURIComponent(mensajeWA());
+}
+
+// ---------------------------------------------------------
+// Render por pestaña y campos
+// ---------------------------------------------------------
+function valorCampo(k) {
+  if (k === 'presEd') return presEff();
+  if (k === 'instrEd') return instrEff();
+  if (k === 'legalEd') return legalEff();
+  if (k === 'waMsg') return Q.formsUrl.trim() ? mensajeWA() : (Q.waMsg || '');
+  return Q[k] ?? '';
+}
+
+function setCampos() {
+  document.querySelectorAll('[data-f]').forEach(el => {
+    if (el === document.activeElement) return;
+    const k = el.dataset.f;
+    if (el.type === 'checkbox') el.checked = !!Q[k];
+    else el.value = valorCampo(k);
+  });
+  $('entrada').value = Q.entrada || '';
+}
+
+function renderSheet() { $('sheet').innerHTML = hojaHTML(false, false); }
+function renderExport() {
+  renderHist();
+  $('scriptBox').value = scriptForms();
+  $('linkOk').classList.toggle('hidden', !enlaceValido());
+}
+
+function irTab(t, sinScroll) {
+  if (!TABS.includes(t)) t = 'carga';
+  Q.tab = t;
+  TABS.forEach(x => {
+    $('tab-' + x).classList.toggle('hidden', x !== t);
+    document.querySelector(`.tab-btn[data-tab="${x}"]`).setAttribute('aria-pressed', x === t);
+  });
+  if (t === 'items') { renderArbol(); renderEscalas(); renderCustom(); renderCaras(); }
+  if (t === 'legal') renderNormas();
+  if (t === 'socio') renderSocio();
+  if (t === 'preview') renderSheet();
+  if (t === 'export') renderExport();
+  setCampos();
+  icons();
+  guardar();
+  if (!sinScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nuevoRegistro() {
+  modal('¿Empezar un cuestionario nuevo?', 'Se borrarán las variables, el título y los datos guardados en este navegador (el historial de versiones se conserva). Esta acción no se puede deshacer.', 'info', [
+    { t: 'Cancelar', c: 'btn btn-ghost', f: closeModal },
+    { t: 'Sí, empezar de nuevo', c: 'btn btn-gold', f: () => { closeModal(); Q = nuevoEstado(); guardarYa(); setCampos(); renderArbol(); renderEscalas(); renderCustom(); renderCaras(); renderNormas(); renderSocio(); irTab('carga'); } }
+  ]);
+}
+
+function toggleTema() {
+  const oscuro = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem(LS_TEMA, oscuro ? 'dark' : 'light'); } catch (_) {}
+}
+
+// ---------------------------------------------------------
+// Eventos
+// ---------------------------------------------------------
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.f) {
+    const k = t.dataset.f;
+    if (t.type === 'checkbox') return;
+    Q[k] = t.value;
+    if (k === 'anexo') Q.anexo = t.value.replace(/[^\dA-Za-z]/g, '').slice(0, 4);
+    if (k === 'poblacion' && Array.isArray(Q.socio) === false) { /* el perfil se recalcula solo */ }
+    setCampos();
+    if (Q.tab === 'preview') renderSheet();
+    if (Q.tab === 'export') renderExport();
+    guardar();
+  } else if (t.dataset.t) {
+    const v = Q.vars[+t.dataset.v], d = v && v.dims[+t.dataset.d], k = t.dataset.t;
+    if (k === 'vn' && v) v.nombre = t.value;
+    if (k === 'vd' && v) v.def = t.value;
+    if (k === 'dn' && d) d.nombre = t.value;
+    if (k === 'ind' && d) d.items[+t.dataset.i].ind = t.value;
+    if (k === 'txt' && d) { d.items[+t.dataset.i].txt = t.value; d.items[+t.dataset.i].gen = false; }
+    renderResumen(); guardar();
+  } else if (t.dataset.so) {
+    const q = socioEditable()[+t.dataset.i];
+    if (!q) return;
+    if (t.dataset.so === 't') {
+      q.t = t.value;
+      const sg = SUGERENCIAS.find(x => norm(x.t) === norm(t.value));
+      if (sg && !q.o.length && (!e.inputType || e.inputType === 'insertReplacementText')) { q.o = sg.o.slice(); renderSocio(); }
+    } else q.o = t.value.split(',').map(s => s.trim()).filter(Boolean);
+    guardar();
+  } else if (t.dataset.cu !== undefined) {
+    Q.custom[+t.dataset.cu] = t.value; renderEscalas(); guardar();
+  } else if (t.id === 'entrada') {
+    Q.entrada = t.value; guardar();
+  }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.f && t.type === 'checkbox') {
+    Q[t.dataset.f] = t.checked;
+    if (t.dataset.f === 'caritas') renderCaras();
+    if (Q.tab === 'preview') renderSheet();
+    guardar();
+  } else if (t.dataset.norma) {
+    Q.normas[t.dataset.norma] = t.checked; setCampos(); guardar();
+  } else if (t.dataset.cara !== undefined) {
+    cargarCara(+t.dataset.cara, t.files && t.files[0]); t.value = '';
+  } else if (t.id === 'archivoOp') {
+    leerArchivoEntrada(t.files && t.files[0]); t.value = '';
+  } else if (t.id === 'archivoJson') {
+    cargarJSON(t.files && t.files[0]); t.value = '';
+  }
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,[data-act],.tab-btn');
+  if (!b) return;
+  if (b.id === 'themeBtn') { toggleTema(); return; }
+  if (b.id === 'nuevoBtn') { nuevoRegistro(); return; }
+  if (b.id === 'guardarHistBtn') { guardarVersion(); return; }
+  if (b.id === 'histBtn') { const h = $('histCard'); h.classList.toggle('hidden'); if (!h.classList.contains('hidden')) { renderHist(); icons(); h.scrollIntoView({ behavior: 'smooth' }); } return; }
+  if (b.dataset.tab) { irTab(b.dataset.tab); return; }
+  const a = b.dataset.act;
+  if (!a) {
+    return;
+  }
+  const vi = +b.dataset.v, di = +b.dataset.d, ii = +b.dataset.i;
+  const acciones = {
+    'goto': () => irTab(b.dataset.t),
+    'interpretar': interpretar,
+    'ejemplo': cargarEjemplo,
+    'limpiar-entrada': () => { Q.entrada = ''; $('entrada').value = ''; guardar(); },
+    'add-var': () => { const v = nuevaVar(''); const d = nuevaDim(''); d.items.push({ ind: '', txt: '', gen: false }); v.dims.push(d); Q.vars.push(v); renderArbol(); guardar(); },
+    'add-dim': () => { const d = nuevaDim(''); d.items.push({ ind: '', txt: '', gen: false }); Q.vars[vi].dims.push(d); renderArbol(); guardar(); },
+    'add-item': () => { Q.vars[vi].dims[di].items.push({ ind: '', txt: '', gen: false }); renderArbol(); guardar(); },
+    'del-var': () => { Q.vars.splice(vi, 1); renderArbol(); guardar(); },
+    'del-dim': () => { Q.vars[vi].dims.splice(di, 1); renderArbol(); guardar(); },
+    'del-item': () => { Q.vars[vi].dims[di].items.splice(ii, 1); renderArbol(); guardar(); },
+    'escala': () => { Q.escala = b.dataset.v; renderEscalas(); renderCustom(); renderCaras(); guardar(); },
+    'cara-clear': () => { Q.imgs[ii] = null; renderCaras(); guardar(); },
+    'reset': () => { Q[b.dataset.k] = null; setCampos(); if (Q.tab === 'preview') renderSheet(); guardar(); },
+    'copy-titulo': () => { if (vacio(Q.titulo)) { toast('Escribe primero el título'); return; } copiarTexto(Q.titulo.trim(), 'Título copiado'); },
+    'soc-auto': () => { Q.socio = socioAuto().map(x => ({ t: x.t, o: x.o.slice() })); renderSocio(); guardar(); },
+    'soc-add': () => { socioEditable().push({ t: 'Nueva pregunta', o: [] }); renderSocio(); guardar(); },
+    'soc-del': () => { socioEditable().splice(ii, 1); renderSocio(); guardar(); },
+    'copy-tabla': () => copiarRico(`<div style="font-family:${FONT};font-size:12pt;color:#000000">${tablaItemsHTML()}</div>`, textoPlano(), 'Tabla copiada: pégala en Word'),
+    'copy-texto': () => copiarTexto(textoPlano(), 'Cuestionario copiado como texto'),
+    'copy-apa': () => copiarRico(`<div style="font-family:${FONT};font-size:12pt;color:#000000">${hojaHTML(true, true)}</div>`, textoPlano(), 'Copiado en formato APA (Times New Roman 12, interlineado doble)'),
+    'docx': descargarWord,
+    'print': imprimir,
+    'csv': () => guardarArchivo(new Blob([csvItems()], { type: 'text/csv;charset=utf-8' }), 'items-cuestionario.csv', 'CSV de ítems descargado'),
+    'forms-code': () => copiarTexto(scriptForms(), 'Código de Google Apps Script copiado'),
+    'forms-open': () => window.open('https://script.google.com/create', '_blank', 'noopener'),
+    'link-copy': () => accionEnlace('link-copy'), 'link-open': () => accionEnlace('link-open'),
+    'link-wa': () => accionEnlace('link-wa'), 'link-msg': () => accionEnlace('link-msg'), 'link-mail': () => accionEnlace('link-mail'),
+    'hist-save': guardarVersion,
+    'hist-del': () => { histEscribir(histLeer().filter(h => h.id !== b.dataset.id)); renderHist(); },
+    'hist-restore': () => {
+      const h = histLeer().find(x => x.id === b.dataset.id);
+      if (!h) return;
+      modal('¿Restaurar esta versión?', `Se reemplazará el trabajo actual por «${esc(h.nombre)}». Si quieres conservar lo actual, guárdalo antes como versión.`, 'info', [
+        { t: 'Cancelar', c: 'btn btn-ghost', f: closeModal },
+        { t: 'Sí, restaurar', c: 'btn btn-gold', f: () => { closeModal(); restaurarEstado(h.estado); } }
+      ]);
+    },
+    'json-dl': () => descargarJSON(false),
+    'json-hist': () => descargarJSON(true)
+  };
+  if (acciones[a]) acciones[a]();
+});
+
+document.addEventListener('paste', e => {
+  if (e.target && e.target.id === 'entrada') setTimeout(() => { Q.entrada = $('entrada').value; if (Q.entrada.trim()) interpretar(); }, 0);
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ---------------------------------------------------------
+// Inicio
+// ---------------------------------------------------------
+(function iniciar() {
+  try {
+    if (localStorage.getItem(LS_TEMA) === 'dark') document.documentElement.classList.add('dark');
+  } catch (_) {}
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) Q = normalizar(JSON.parse(raw));
+  } catch (_) { Q = nuevoEstado(); }
+  irTab(Q.tab, true);
+  guardarYa();
+})();
+
+</script>
+</body>
+</html>
